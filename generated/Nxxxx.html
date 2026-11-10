@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="mpark/wg21" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="dcterms.date" content="2026-11-09" />
+  <title>Unevaluated operands</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ background-color: #f6f8fa; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span { } 
+code span.al { color: #ff0000; } 
+code span.an { } 
+code span.at { } 
+code span.bn { color: #9f6807; } 
+code span.bu { color: #9f6807; } 
+code span.cf { color: #00607c; } 
+code span.ch { color: #9f6807; } 
+code span.cn { } 
+code span.co { color: #6a737d; font-style: italic; } 
+code span.cv { color: #6a737d; font-style: italic; } 
+code span.do { color: #6a737d; } 
+code span.dt { color: #00607c; } 
+code span.dv { color: #9f6807; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #9f6807; } 
+code span.fu { } 
+code span.im { } 
+code span.in { color: #6a737d; } 
+code span.kw { color: #00607c; } 
+code span.op { color: #7b3e91; } 
+code span.ot { } 
+code span.pp { color: #6f4e37; } 
+code span.re { } 
+code span.sc { color: #9f6807; } 
+code span.ss { color: #9f6807; } 
+code span.st { color: #9f6807; } 
+code span.va { } 
+code span.vs { color: #9f6807; } 
+code span.wa { color: #6a737d; font-weight: bold; } 
+</style>
+  <style type="text/css">
+body {
+margin: 5em;
+font-family: serif;
+
+hyphens: auto;
+line-height: 1.35;
+text-align: justify;
+}
+@media screen and (max-width: 30em) {
+body {
+margin: 1.5em;
+}
+}
+div.wrapper {
+max-width: 60em;
+margin: auto;
+}
+ul {
+list-style-type: none;
+padding-left: 2em;
+margin-top: -0.2em;
+margin-bottom: -0.2em;
+}
+a {
+text-decoration: none;
+color: #4183C4;
+}
+a.hidden_link {
+text-decoration: none;
+color: inherit;
+}
+li {
+margin-top: 0.6em;
+margin-bottom: 0.6em;
+}
+h1, h2, h3, h4 {
+position: relative;
+line-height: 1;
+}
+a.self-link {
+position: absolute;
+top: 0;
+left: calc(-1 * (3.5rem - 26px));
+width: calc(3.5rem - 26px);
+height: 2em;
+text-align: center;
+border: none;
+transition: opacity .2s;
+opacity: .5;
+font-family: sans-serif;
+font-weight: normal;
+font-size: 83%;
+}
+a.self-link:hover { opacity: 1; }
+a.self-link::before { content: "§"; }
+ul > li:before {
+content: "\2014";
+position: absolute;
+margin-left: -1.5em;
+}
+:target { background-color: yellow; }
+:target .codeblock { background-color: yellow; }
+:target .sourceCode { background-color: yellow; }
+:target ul { background-color: yellow; }
+p:has(> span.marginalizedparent > a.marginalized:target),
+li:has(> span.marginalizedparent > a.marginalized:target) {
+background-color: yellow;
+}
+a.marginalized:target { background-color: transparent; }
+.abbr_ref { float: right; }
+.folded_abbr_ref { float: right; }
+:target .folded_abbr_ref { display: none; }
+:target .unfolded_abbr_ref { float: right; display: inherit; }
+.unfolded_abbr_ref { display: none; }
+.secnum { display: inline-block; min-width: 35pt; }
+.header-section-number { display: inline-block; min-width: 35pt; }
+.annexnum { display: block; }
+div.sourceLinkParent {
+float: right;
+}
+a.sourceLink {
+position: absolute;
+opacity: 0;
+margin-left: 10pt;
+}
+a.sourceLink:hover {
+opacity: 1;
+}
+a.itemDeclLink {
+position: absolute;
+font-size: 75%;
+text-align: right;
+width: 5em;
+opacity: 0;
+}
+a.itemDeclLink:hover { opacity: 1; }
+span.marginalizedparent {
+position: relative;
+left: -5em;
+}
+li span.marginalizedparent { left: -7em; }
+li ul > li span.marginalizedparent { left: -9em; }
+li ul > li ul > li span.marginalizedparent { left: -11em; }
+li ul > li ul > li ul > li span.marginalizedparent { left: -13em; }
+div.footnoteNumberParent {
+position: relative;
+left: -4.7em;
+}
+a.marginalized {
+position: absolute;
+font-size: 75%;
+text-align: right;
+width: 5em;
+}
+a.enumerated_item_num {
+position: relative;
+left: -3.5em;
+display: inline-block;
+margin-right: -3em;
+text-align: right;
+width: 3em;
+}
+div.para { margin-bottom: 0.6em; margin-top: 0.6em; text-align: justify; }
+div.section { text-align: justify; }
+div.sentence { display: inline; }
+span.indexparent {
+display: inline;
+position: relative;
+float: right;
+right: -1em;
+}
+a.index {
+position: absolute;
+display: none;
+}
+a.index:before { content: "⟵"; }
+
+a.index:target {
+display: inline;
+}
+.indexitems {
+margin-left: 2em;
+text-indent: -2em;
+}
+div.itemdescr {
+margin-left: 3em;
+}
+.bnf {
+font-family: serif;
+margin-left: 40pt;
+margin-top: 0.5em;
+margin-bottom: 0.5em;
+}
+.ncbnf {
+font-family: serif;
+margin-top: 0.5em;
+margin-bottom: 0.5em;
+margin-left: 40pt;
+}
+.ncsimplebnf {
+font-family: serif;
+font-style: italic;
+margin-top: 0.5em;
+margin-bottom: 0.5em;
+margin-left: 40pt;
+background: inherit; 
+}
+span.textnormal {
+font-style: normal;
+font-family: serif;
+white-space: normal;
+display: inline-block;
+}
+span.rlap {
+display: inline-block;
+width: 0px;
+}
+span.descr { font-style: normal; font-family: serif; }
+span.grammarterm { font-style: italic; }
+span.term { font-style: italic; }
+span.terminal { font-family: monospace; font-style: normal; }
+span.nonterminal { font-style: italic; }
+span.tcode { font-family: monospace; font-style: normal; }
+span.textbf { font-weight: bold; }
+span.textsc { font-variant: small-caps; }
+a.nontermdef { font-style: italic; font-family: serif; }
+span.emph { font-style: italic; }
+span.techterm { font-style: italic; }
+span.mathit { font-style: italic; }
+span.mathsf { font-family: sans-serif; }
+span.mathrm { font-family: serif; font-style: normal; }
+span.textrm { font-family: serif; }
+span.textsl { font-style: italic; }
+span.mathtt { font-family: monospace; font-style: normal; }
+span.mbox { font-family: serif; font-style: normal; }
+span.ungap { display: inline-block; width: 2pt; }
+span.textit { font-style: italic; }
+span.texttt { font-family: monospace; }
+span.tcode_in_codeblock { font-family: monospace; font-style: normal; }
+span.phantom { color: white; }
+
+span.math { font-style: normal; }
+span.mathblock {
+display: block;
+margin-left: auto;
+margin-right: auto;
+margin-top: 1.2em;
+margin-bottom: 1.2em;
+text-align: center;
+}
+span.mathalpha {
+font-style: italic;
+}
+span.synopsis {
+font-weight: bold;
+margin-top: 0.5em;
+display: block;
+}
+span.definition {
+font-weight: bold;
+display: block;
+}
+.codeblock {
+margin-left: 1.2em;
+line-height: 127%;
+}
+.outputblock {
+margin-left: 1.2em;
+line-height: 127%;
+}
+div.itemdecl {
+margin-top: 2ex;
+}
+code.itemdeclcode {
+white-space: pre;
+display: block;
+}
+span.textsuperscript {
+vertical-align: super;
+font-size: smaller;
+line-height: 0;
+}
+.footnotenum { vertical-align: super; font-size: smaller; line-height: 0; }
+.footnote {
+font-size: small;
+margin-left: 2em;
+margin-right: 2em;
+margin-top: 0.6em;
+margin-bottom: 0.6em;
+}
+div.minipage {
+display: inline-block;
+margin-right: 3em;
+}
+div.numberedTable {
+text-align: center;
+margin: 2em;
+}
+div.figure {
+text-align: center;
+margin: 2em;
+}
+table {
+border: 1px solid black;
+border-collapse: collapse;
+margin-left: auto;
+margin-right: auto;
+margin-top: 0.8em;
+text-align: left;
+hyphens: none; 
+}
+td, th {
+padding-left: 1em;
+padding-right: 1em;
+vertical-align: top;
+}
+td.empty {
+padding: 0px;
+padding-left: 1px;
+}
+td.left {
+text-align: left;
+}
+td.right {
+text-align: right;
+}
+td.center {
+text-align: center;
+}
+td.justify {
+text-align: justify;
+}
+td.border {
+border-left: 1px solid black;
+}
+tr.rowsep, td.cline {
+border-top: 1px solid black;
+}
+tr.even, tr.odd {
+border-bottom: 1px solid black;
+}
+tr.capsep {
+border-top: 3px solid black;
+border-top-style: double;
+}
+tr.header {
+border-bottom: 3px solid black;
+border-bottom-style: double;
+}
+th {
+border-bottom: 1px solid black;
+}
+span.centry {
+font-weight: bold;
+}
+div.table {
+display: block;
+margin-left: auto;
+margin-right: auto;
+text-align: center;
+width: 90%;
+}
+span.indented {
+display: block;
+margin-left: 2em;
+margin-bottom: 1em;
+margin-top: 1em;
+}
+ol.enumeratea { list-style-type: none; background: inherit; }
+ol.enumerate { list-style-type: none; background: inherit; }
+
+</style>
+  <style type="text/css">:root {
+color-scheme: light;
+--unchanged-color: #898887;
+--add-color: #006e28;
+--rm-color: #bf0303;
+--note-color: #0000ff;
+--not-proposed-color: #7151a8;
+--not-proposed-bg-color: rgba(113, 81, 168, 0.06);
+}
+table thead tr {
+border-bottom: 3px solid black;
+border-bottom-style: double;
+}
+table tbody tr {
+border-bottom: 1px solid black;
+}
+.cmptable {
+width: 100%;
+}
+
+#title-block-header > table {
+border: none;
+float: right;
+}
+#title-block-header > table tbody tr {
+border-bottom: none;
+}
+
+ins, del {
+text-decoration-thickness: 1px;
+}
+
+ins {
+text-underline-offset: 3.5px;
+}
+.add {
+color: var(--add-color);
+}
+.rm {
+color: var(--rm-color);
+}
+code.diff {
+color: var(--unchanged-color);
+}
+code.diff span.va {
+color: var(--add-color);
+}
+code.diff span.st {
+color: var(--rm-color);
+}
+.ednote,
+.draftnote {
+color: var(--note-color);
+}
+details.collapsed > summary {
+list-style: none;
+cursor: pointer;
+}
+details.collapsed > summary::-webkit-details-marker {
+display: none;
+}
+details.collapsed > summary .collapse-marker {
+--collapse-marker-offset: 0.15em;
+display: inline-block;
+width: 0;
+margin-right: 0.5em;
+height: 0;
+border-top: 0.3em solid transparent;
+border-bottom: 0.3em solid transparent;
+border-left: 0.45em solid currentColor;
+transform: translateX(var(--collapse-marker-offset));
+transform-origin: 0.15em center;
+vertical-align: 0.1em;
+}
+details.collapsed > summary .collapse-marker:first-child {
+--collapse-marker-offset: 0.075em;
+width: calc(35pt - 0.45em);
+margin-right: 0.25em;
+}
+details.collapsed[open] > summary .collapse-marker {
+transform: translateX(var(--collapse-marker-offset)) rotate(90deg);
+}
+details.collapsed > summary > :is(h1, h2, h3, h4, h5, h6) {
+margin-bottom: 0;
+}
+
+div.sourceCode {
+padding: 0.5em;
+}
+div.sourceCode:has(> pre.not_proposed) {
+padding: 0.65em 0.8em 0.65em 1.1em;
+border-left: 0.25em solid var(--not-proposed-color);
+background-color: var(--not-proposed-bg-color);
+}
+div.sourceCode:has(> pre.not_proposed)::before {
+content: "\2298\2002 Not proposed";
+display: block;
+margin-bottom: 0.8em;
+color: var(--not-proposed-color);
+font: 600 0.95rem/1.2 sans-serif;
+}
+body[data-syntax-highlighting="off"] code.sourceCode:not(.diff) span:not(.add, .rm, .co, .cv, .do, .in) {
+color: inherit !important;
+font-style: inherit !important;
+font-weight: inherit !important;
+text-decoration: inherit !important;
+}
+body[data-deleted-text="hide"] .rm del {
+display: none !important;
+}
+</style>
+  <style type="text/css">
+:root {
+--toc-width: 19rem;
+--toc-right: clamp(1rem, 2vw, 2.5rem);
+--toc-top: 9.5rem;
+--toc-accent: #2878b5;
+--toc-active-bg: #eaf4fb;
+--toc-active-text: #175f91;
+--toc-border: #d9e1e7;
+--toc-heading: #4d5c68;
+--toc-hover-bg: #f2f6f8;
+--toc-hover-border: #bdc9d2;
+--toc-hover-text: #244d6b;
+--toc-muted: #66727d;
+--toc-rail: #dfe6eb;
+--toc-section-number: #89949d;
+--toc-scrollbar: #b8c3cc;
+--toc-surface: rgba(255, 255, 255, 0.96);
+--toc-panel-shadow:
+0 0.75rem 2.25rem rgba(30, 55, 75, 0.08),
+0 0.125rem 0.4rem rgba(30, 55, 75, 0.05);
+--view-controls-bg: rgba(255, 255, 255, 0.96);
+--view-controls-border: #b7c0c8;
+--view-controls-color: #22303c;
+--view-controls-hover: #f3f6f8;
+--view-controls-shadow: 0 0.2rem 0.8rem rgba(34, 48, 60, 0.12);
+}
+
+.view-controls {
+position: sticky;
+top: 0.75rem;
+z-index: 1000;
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+gap: 0.35rem;
+width: fit-content;
+margin-left: auto;
+margin-bottom: 1rem;
+padding: 0.45rem 0.8rem;
+border: 1px solid var(--view-controls-border);
+border-radius: 999px;
+background: var(--view-controls-bg);
+color: var(--view-controls-color);
+font: 600 0.9rem/1.1 sans-serif;
+box-shadow: var(--view-controls-shadow);
+}
+.view-controls:hover {
+background: var(--view-controls-hover);
+}
+.view-controls label {
+display: flex;
+align-items: center;
+gap: 0.45rem;
+}
+.view-controls input {
+margin: 0;
+}
+.view-controls span {
+white-space: nowrap;
+}
+.theme-switcher {
+display: flex;
+align-self: stretch;
+min-width: 0;
+margin: 0 0 0.15rem;
+padding: 0.15rem;
+border: 1px solid var(--toc-border);
+border-radius: 0.5rem;
+}
+.theme-switcher legend {
+position: absolute;
+width: 1px;
+height: 1px;
+padding: 0;
+overflow: hidden;
+clip: rect(0, 0, 0, 0);
+white-space: nowrap;
+border: 0;
+}
+.theme-switcher button {
+display: inline-flex;
+min-width: 0;
+align-items: center;
+justify-content: center;
+gap: 0.3rem;
+flex: 1;
+padding: 0.3rem 0.4rem;
+border: 0;
+border-radius: 0.35rem;
+background: transparent;
+color: var(--toc-muted);
+font: inherit;
+cursor: pointer;
+}
+.theme-switcher button:hover {
+background: var(--toc-hover-bg);
+color: var(--toc-hover-text);
+}
+.theme-switcher button:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 1px;
+}
+.theme-switcher button[aria-pressed="true"] {
+background: var(--toc-active-bg);
+color: var(--toc-active-text);
+font-weight: 600;
+}
+.theme-icon {
+font-size: 0.9rem;
+line-height: 1;
+}
+.document-info {
+display: inline-flex;
+align-items: center;
+gap: 0.3rem;
+}
+.document-link {
+display: inline-block;
+padding: 0.3rem 0.45rem;
+border: 1px solid var(--toc-border);
+border-radius: 0.4rem;
+color: var(--toc-muted);
+font: 600 0.8rem/1 sans-serif;
+text-decoration: none;
+}
+.document-link:hover {
+border-color: var(--toc-hover-border);
+background: var(--toc-hover-bg);
+color: var(--toc-hover-text);
+}
+.document-link:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 1px;
+}
+.table-of-contents .toc-progress {
+display: none;
+}
+.toc-mobile-bar,
+.toc-dialog,
+.toc-mobile-title,
+.toc-mobile-trigger,
+.toc-expand-toggle {
+display: none;
+}
+
+@media screen and (max-width: 89.999em) {
+html,
+body {
+max-width: 100%;
+}
+html {
+overflow-x: hidden;
+overflow-x: clip;
+}
+.wrapper {
+max-width: 100%;
+}
+.wrapper div.sourceCode {
+max-width: 100%;
+box-sizing: border-box;
+}
+
+.wrapper .table-wrapper {
+max-width: 100%;
+overflow-x: auto;
+overscroll-behavior-inline: contain;
+}
+body.toc-ready .table-of-contents {
+display: none;
+}
+body.toc-ready :is(h1, h2, h3, h4, h5, h6)[id] {
+scroll-margin-top: 4.5rem;
+}
+body.toc-menu-open {
+overflow: hidden;
+}
+body.toc-ready .toc-mobile-bar {
+position: fixed;
+inset: 0 0 auto;
+z-index: 1100;
+display: flex;
+align-items: center;
+gap: 1rem;
+height: 3.5rem;
+box-sizing: border-box;
+padding:
+0.5rem max(1rem, env(safe-area-inset-right))
+0.5rem max(1rem, env(safe-area-inset-left));
+border-bottom: 1px solid var(--toc-border);
+background: var(--toc-surface);
+box-shadow: 0 0.25rem 1rem rgba(30, 55, 75, 0.08);
+backdrop-filter: blur(0.85rem);
+font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+sans-serif;
+}
+.toc-mobile-bar .view-controls {
+position: static;
+z-index: auto;
+flex-direction: row;
+align-items: center;
+gap: 0.35rem;
+width: auto;
+margin: 0;
+padding: 0;
+border: 0;
+border-radius: 0;
+background: transparent;
+color: var(--toc-muted);
+box-shadow: none;
+font: 600 0.72rem/1 ui-sans-serif, -apple-system, BlinkMacSystemFont,
+"Segoe UI", sans-serif;
+}
+.toc-mobile-bar .view-controls:hover {
+background: transparent;
+}
+.toc-mobile-bar .view-controls label {
+gap: 0.35rem;
+padding: 0.45rem 0.55rem;
+border: 1px solid var(--toc-border);
+border-radius: 0.6rem;
+background: transparent;
+cursor: pointer;
+}
+.toc-mobile-bar .view-controls label:hover {
+border-color: var(--toc-hover-border);
+background: var(--toc-hover-bg);
+color: var(--toc-hover-text);
+}
+.toc-mobile-bar .view-controls input {
+accent-color: var(--toc-accent);
+}
+.toc-mobile-bar .view-controls input:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 2px;
+}
+.toc-mobile-bar .theme-switcher {
+align-self: center;
+margin: 0;
+}
+body[data-syntax-highlighting="off"]
+.toc-mobile-bar label[for="no-syntax-highlighting-toggle"],
+body[data-deleted-text="hide"]
+.toc-mobile-bar label[for="hide-deleted-text-toggle"] {
+border-color: color-mix(in srgb,
+var(--toc-accent) 35%, var(--toc-border));
+background: var(--toc-active-bg);
+color: var(--toc-active-text);
+}
+body.toc-ready .toc-mobile-title {
+display: block;
+min-width: 0;
+flex: 1;
+overflow: hidden;
+color: var(--toc-heading);
+font-size: 0.9rem;
+font-weight: 600;
+line-height: 1.2;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+body.toc-ready .toc-mobile-trigger {
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+flex: 0 0 auto;
+padding: 0.45rem 0.65rem;
+border: 1px solid var(--toc-border);
+border-radius: 0.6rem;
+background: transparent;
+color: var(--toc-heading);
+font: 600 0.78rem/1 ui-sans-serif, -apple-system, BlinkMacSystemFont,
+"Segoe UI", sans-serif;
+cursor: pointer;
+}
+.toc-mobile-trigger:hover {
+border-color: var(--toc-hover-border);
+background: var(--toc-hover-bg);
+}
+.toc-mobile-trigger:focus-visible,
+.toc-dialog-close:focus-visible,
+.toc-dialog a:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 2px;
+}
+.toc-menu-icon {
+position: relative;
+width: 1rem;
+height: 0.7rem;
+flex: 0 0 auto;
+border-top: 2px solid currentColor;
+border-bottom: 2px solid currentColor;
+box-sizing: border-box;
+}
+.toc-menu-icon::after {
+content: "";
+position: absolute;
+top: 50%;
+left: 0;
+width: 100%;
+border-top: 2px solid currentColor;
+transform: translateY(-50%);
+}
+.toc-dialog[open] {
+position: fixed;
+inset: 0;
+z-index: 1200;
+display: flex;
+flex-direction: column;
+width: min(32rem, calc(100vw - 2rem));
+max-width: none;
+max-height: min(46rem, calc(100dvh - 2rem));
+box-sizing: border-box;
+margin: auto;
+padding: 0;
+overflow: hidden;
+border: 1px solid var(--toc-border);
+border-radius: 1rem;
+background: var(--toc-surface);
+color: var(--toc-muted);
+box-shadow: 0 1.5rem 5rem rgba(20, 35, 45, 0.28);
+font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+sans-serif;
+text-align: left;
+hyphens: none;
+}
+.toc-dialog::backdrop {
+background: rgba(20, 30, 38, 0.45);
+backdrop-filter: blur(0.15rem);
+}
+.toc-dialog-header {
+display: flex;
+flex: 0 0 auto;
+align-items: flex-start;
+gap: 1rem;
+padding: 1rem 1rem 0.9rem 1.15rem;
+border-bottom: 1px solid var(--toc-border);
+}
+.toc-dialog-heading {
+min-width: 0;
+flex: 1;
+}
+.toc-dialog-eyebrow {
+margin: 0 0 0.3rem;
+color: var(--toc-accent);
+font-size: 0.68rem;
+font-weight: 700;
+letter-spacing: 0.11em;
+line-height: 1;
+text-transform: uppercase;
+}
+.toc-dialog-title {
+margin: 0;
+overflow: hidden;
+color: var(--toc-heading);
+font-size: 1rem;
+font-weight: 650;
+line-height: 1.25;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.toc-dialog-close {
+display: grid;
+width: 2rem;
+height: 2rem;
+flex: 0 0 auto;
+place-items: center;
+padding: 0;
+border: 0;
+border-radius: 50%;
+background: transparent;
+color: var(--toc-muted);
+font: 400 1.5rem/1 sans-serif;
+cursor: pointer;
+}
+.toc-dialog-close:hover {
+background: var(--toc-hover-bg);
+color: var(--toc-heading);
+}
+.toc-dialog-nav {
+min-height: 0;
+
+flex: 1 1 auto;
+overflow-y: auto;
+overscroll-behavior: contain;
+padding: 0.75rem 0.8rem 1rem;
+scrollbar-width: thin;
+scrollbar-color: var(--toc-scrollbar) transparent;
+}
+.toc-dialog ul {
+padding-left: 0;
+margin: 0;
+list-style: none;
+}
+.toc-dialog ul ul {
+position: relative;
+padding-left: 0.9rem;
+margin: 0.15rem 0 0.25rem 0.65rem;
+}
+.toc-dialog ul ul::before {
+content: "";
+position: absolute;
+top: 0.2rem;
+bottom: 0.2rem;
+left: 0;
+width: 1px;
+background: var(--toc-rail);
+}
+.toc-dialog li,
+.toc-dialog li > ul {
+display: block;
+margin-top: 0;
+margin-bottom: 0;
+}
+.toc-dialog li::before {
+display: none;
+}
+.toc-dialog a {
+display: block;
+margin: 0.0625rem 0;
+padding: 0.38rem 0.55rem 0.38rem 0.65rem;
+border-left: 2px solid transparent;
+border-radius: 0 0.45rem 0.45rem 0;
+color: var(--toc-muted);
+font-size: 0.875rem;
+line-height: 1.35;
+text-decoration: none;
+overflow-wrap: anywhere;
+}
+.toc-dialog a:hover {
+color: var(--toc-hover-text);
+background: var(--toc-hover-bg);
+}
+.toc-dialog a.active {
+border-left-color: var(--toc-accent);
+background: var(--toc-active-bg);
+color: var(--toc-active-text);
+font-weight: 600;
+}
+.toc-dialog .toc-section-number {
+color: var(--toc-section-number);
+font-variant-numeric: tabular-nums;
+}
+.toc-dialog code,
+.toc-dialog code span {
+color: inherit !important;
+background: transparent !important;
+font-size: 0.96em;
+font-weight: inherit;
+}
+}
+@media screen and (max-width: 30em) {
+a.self-link {
+left: -1.5rem;
+width: 1.5rem;
+}
+body.toc-ready {
+padding-top: 3.25rem;
+}
+.toc-mobile-trigger-label {
+position: absolute;
+width: 1px;
+height: 1px;
+padding: 0;
+overflow: hidden;
+clip: rect(0, 0, 0, 0);
+white-space: nowrap;
+border: 0;
+}
+.toc-mobile-trigger {
+padding-inline: 0.6rem;
+}
+.toc-dialog[open] {
+width: calc(100vw - 1rem);
+max-height: calc(100dvh - 1rem);
+border-radius: 0.875rem;
+}
+}
+@media screen and (max-width: 47.999em) {
+body.toc-ready .toc-mobile-title {
+display: none;
+}
+.toc-mobile-bar .view-controls {
+min-width: 0;
+flex: 1;
+}
+.toc-mobile-bar .view-controls label {
+justify-content: center;
+min-width: 0;
+flex: 1;
+}
+.toc-mobile-bar .theme-label {
+display: none;
+}
+.toc-mobile-bar .theme-switcher button {
+flex: 0 0 auto;
+padding-inline: 0.35rem;
+}
+}
+@media screen and (max-width: 35.999em) {
+.toc-mobile-bar .view-controls > label > span {
+font-size: 0;
+}
+.toc-mobile-bar label[for="no-syntax-highlighting-toggle"] span::after {
+content: "No highlight";
+font-size: 0.72rem;
+}
+.toc-mobile-bar label[for="hide-deleted-text-toggle"] span::after {
+content: "Hide deleted";
+font-size: 0.72rem;
+}
+}
+@media screen and (min-width: 90em) {
+.toc-mobile-bar {
+display: block;
+}
+
+body.has-toc {
+margin-right: calc(
+var(--toc-right) + var(--toc-width) + 2rem
+);
+}
+
+body.has-toc .view-controls {
+position: fixed;
+top: 1rem;
+right: var(--toc-right);
+width: var(--toc-width);
+box-sizing: border-box;
+margin: 0;
+padding: 0.6rem 0.75rem;
+border-color: var(--toc-border);
+border-radius: 0.875rem;
+background: var(--toc-surface);
+color: var(--toc-muted);
+box-shadow: var(--toc-panel-shadow);
+backdrop-filter: blur(0.75rem);
+font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+sans-serif;
+font-size: 0.825rem;
+font-weight: 400;
+line-height: 1.38;
+}
+body.has-toc .view-controls:hover {
+background: var(--toc-surface);
+}
+body.has-toc .view-controls label {
+align-self: stretch;
+padding: 0.3rem 0.55rem 0.3rem 0.6rem;
+border-left: 2px solid transparent;
+border-radius: 0 0.4rem 0.4rem 0;
+cursor: pointer;
+transition:
+background-color 120ms ease,
+color 120ms ease;
+}
+body.has-toc .view-controls label:hover {
+background: var(--toc-hover-bg);
+color: var(--toc-hover-text);
+}
+body.has-toc .view-controls input {
+accent-color: var(--toc-accent);
+}
+body.has-toc .view-controls input:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 2px;
+}
+.table-of-contents {
+position: fixed;
+top: var(--toc-top);
+right: var(--toc-right);
+width: var(--toc-width);
+max-height: calc(100vh - var(--toc-top) - 1.5rem);
+box-sizing: border-box;
+overflow-y: auto;
+overscroll-behavior: contain;
+border: 1px solid var(--toc-border);
+border-radius: 0.875rem;
+background: var(--toc-surface);
+box-shadow: var(--toc-panel-shadow);
+scrollbar-width: thin;
+scrollbar-color: var(--toc-scrollbar) transparent;
+font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+sans-serif;
+font-size: 0.825rem;
+line-height: 1.38;
+text-align: left;
+hyphens: none;
+color: var(--toc-muted);
+}
+.table-of-contents .toc-chrome {
+position: sticky;
+top: 0;
+z-index: 2;
+padding: 0.9rem 0.95rem 0.7rem;
+border-bottom: 1px solid var(--toc-border);
+background: var(--toc-surface);
+backdrop-filter: blur(0.75rem);
+}
+.table-of-contents .toc-title-row {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+}
+.table-of-contents .table-of-contents-title {
+display: flex;
+align-items: center;
+gap: 0.55rem;
+min-width: 0;
+flex: 1;
+font-size: 0.72rem;
+font-weight: 700;
+line-height: 1;
+letter-spacing: 0.11em;
+text-transform: uppercase;
+color: #4d5c68;
+border-bottom: none !important;
+margin: 0;
+}
+.table-of-contents .toc-expand-toggle {
+display: inline-flex;
+min-width: 4.7rem;
+align-items: center;
+justify-content: center;
+flex: 0 0 auto;
+padding: 0.3rem 0.45rem;
+border: 1px solid var(--toc-border);
+border-radius: 0.45rem;
+background: transparent;
+color: var(--toc-muted);
+font: 600 0.68rem/1 ui-sans-serif, -apple-system, BlinkMacSystemFont,
+"Segoe UI", sans-serif;
+cursor: pointer;
+transition:
+background-color 120ms ease,
+border-color 120ms ease,
+color 120ms ease;
+}
+.table-of-contents .toc-expand-toggle[hidden] {
+display: none;
+}
+.table-of-contents .toc-expand-toggle:hover {
+border-color: var(--toc-hover-border);
+background: var(--toc-hover-bg);
+color: var(--toc-hover-text);
+}
+.table-of-contents .toc-expand-toggle:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 2px;
+}
+.table-of-contents .table-of-contents-title::before {
+content: "";
+width: 0.45rem;
+height: 0.45rem;
+flex: 0 0 auto;
+border-radius: 50%;
+background: var(--toc-accent);
+box-shadow: 0 0 0 0.2rem color-mix(in srgb,
+var(--toc-accent) 14%, transparent);
+}
+.table-of-contents .toc-progress {
+display: block;
+height: 0.1875rem;
+margin-top: 0.75rem;
+overflow: hidden;
+border-radius: 999px;
+background: var(--toc-rail);
+}
+.table-of-contents .toc-progress-bar {
+display: block;
+width: 100%;
+height: 100%;
+border-radius: inherit;
+background: var(--toc-accent);
+transform: scaleX(0);
+transform-origin: left center;
+}
+.table-of-contents > ul {
+padding: 0.65rem 0.75rem 0.8rem;
+margin: 0;
+}
+.table-of-contents ul ul {
+position: relative;
+padding-left: 0.85rem;
+margin: 0.15rem 0 0.25rem 0.55rem;
+}
+.table-of-contents ul ul::before {
+content: "";
+position: absolute;
+top: 0.15rem;
+bottom: 0.2rem;
+left: 0;
+width: 1px;
+background: var(--toc-rail);
+}
+
+body.toc-ready .table-of-contents li > ul {
+display: none;
+}
+body.toc-ready .table-of-contents li.active-path > ul {
+display: block;
+}
+body.toc-ready .table-of-contents.toc-expanded li > ul {
+display: block;
+}
+.table-of-contents li {
+margin: 0;
+}
+.table-of-contents li::before {
+display: none;
+}
+.table-of-contents a {
+display: block;
+margin: 0.0625rem 0;
+padding: 0.3rem 0.55rem 0.3rem 0.6rem;
+border-left: 2px solid transparent;
+border-radius: 0 0.4rem 0.4rem 0;
+color: var(--toc-muted);
+text-decoration: none;
+overflow-wrap: anywhere;
+transition:
+background-color 120ms ease,
+border-color 120ms ease,
+color 120ms ease;
+}
+.table-of-contents a:hover {
+color: var(--toc-hover-text);
+background: var(--toc-hover-bg);
+}
+.table-of-contents a:focus-visible {
+outline: 2px solid var(--toc-accent);
+outline-offset: 1px;
+}
+.table-of-contents a.active {
+color: var(--toc-active-text);
+border-left-color: var(--toc-accent);
+background: var(--toc-active-bg);
+font-weight: 600;
+}
+.table-of-contents .toc-section-number {
+color: var(--toc-section-number);
+font-weight: 400;
+font-variant-numeric: tabular-nums;
+margin-right: 0.2em;
+}
+.table-of-contents a.active .toc-section-number {
+color: inherit;
+opacity: 0.78;
+}
+
+.table-of-contents code,
+.table-of-contents code span {
+color: inherit !important;
+background: transparent !important;
+font-size: 0.96em;
+font-weight: inherit;
+}
+}
+@media screen and (min-width: 90em) and (prefers-reduced-motion: reduce) {
+.table-of-contents a {
+transition: none;
+}
+.table-of-contents .toc-expand-toggle {
+transition: none;
+}
+}
+@media print {
+.view-controls,
+.toc-mobile-bar,
+.toc-dialog {
+display: none;
+}
+}
+</style>
+  <style id="dark-theme-styles" media="screen and (prefers-color-scheme: dark)">
+
+body {
+background-color: #171717;
+color: #e0e0e0;
+}
+span.mjx-mstyle { color: #e0e0e0 !important }
+a:link { color: #74bdff; }
+a:visited { color: #c38aff; }
+a.hidden_link {
+text-decoration: none;
+color: inherit;
+}
+span.phantom { color: #171717; }
+a.index:before { color: #e0e0e0; background-color: #4b6353; }
+.comment { color: #40f040; }
+.footnote .comment { color: #60ff60; }
+.example .comment { color: #60ff60; }
+.note .comment { color: #60ff60; }
+span.keyword { color: #32eade; }
+span.parenthesis { color: #ff7070; }
+span.curlybracket { color: #ff7070; }
+span.squarebracket { color: #ff7070; }
+span.literal { color: #ffd867; }
+span.literalterminal { color: #ffd867; }
+span.operator { color: #dac6d9; }
+span.anglebracket { color: #dac6d9; }
+span.preprocessordirective { color: #c28c68; }
+table { border-color: #e0e0e0; }
+td.border { border-color: #e0e0e0; }
+td.border { border-left-color: #e0e0e0; }
+tr.rowsep, td.cline { border-top-color: #e0e0e0; }
+tr.capsep { border-top-color: #e0e0e0; }
+th { border-bottom-color: #e0e0e0; }
+.footnoteSeparator { background-color: #e0e0e0; }
+text { fill: #e0e0e0; }
+path { stroke: #e0e0e0; }
+polygon { stroke: #e0e0e0; fill: #e0e0e0; }
+ellipse { stroke: #e0e0e0; }
+:target { background-color: #4b6345; color: #ffffff; }
+:target .codeblock { background-color: #4b6345; }
+:target ul { background-color: #4b6345; }
+:target a:link { color: #9fcdff; }
+:target a:visited { color: #d39aff; }
+:target a.hidden_link { text-decoration: none; color: inherit; }
+:target span.keyword { color: #52faee; }
+:target span.parenthesis { color: #ff4060; font-weight: bold; }
+:target span.curlybracket { color: #ff4060; font-weight: bold; }
+:target span.squarebracket { color: #ff4060; font-weight: bold; }
+:target span.literal { color: #ffe070; }
+:target span.literalterminal { color: #ffe070; }
+:target span.operator { color: #ffffff; }
+:target span.anglebracket { color: #ffffff; }
+:target span.preprocessordirective { color: #e0968f; }
+:target .comment { color: #75ff20; }
+:target .footnote .comment { color: #75ff20; }
+:target .example .comment { color: #75ff20; }
+:target .note .comment { color: #75ff20; }
+
+:root {
+color-scheme: dark;
+--unchanged-color: #e0e0e0;
+--add-color: #d0fddd;
+--rm-color: #ff9b98;
+--note-color: #6699ff;
+--not-proposed-color: #c2a4f5;
+--not-proposed-bg-color: rgba(194, 164, 245, 0.07);
+}
+table thead tr {
+border-bottom-color: #e0e0e0;
+}
+table tbody tr {
+border-bottom-color: #e0e0e0;
+}
+div.sourceCode {
+background-color: rgba(255, 255, 255, 0.03);
+}
+mark {
+background-color: #665c00;
+color: #ffffff;
+}
+code span.al,
+code span.er {
+color: #ff7070;
+}
+code span.cf,
+code span.dt,
+code span.kw {
+color: #32eade;
+}
+code span.bn,
+code span.bu,
+code span.ch,
+code span.dv,
+code span.fl,
+code span.sc,
+code span.ss,
+code span.st,
+code span.vs {
+color: #ffd867;
+}
+code span.co,
+code span.cv,
+code span.do,
+code span.in,
+code span.wa {
+color: #60ff60;
+}
+code span.op {
+color: #dac6d9;
+}
+code span.pp {
+color: #c28c68;
+}
+:target .sourceCode,
+p:has(> span.marginalizedparent > a.marginalized:target),
+li:has(> span.marginalizedparent > a.marginalized:target) {
+background-color: #4b6345;
+}
+
+:root {
+--toc-accent: #62b0eb;
+--toc-active-bg: rgba(70, 145, 200, 0.16);
+--toc-active-text: #84c7f5;
+--toc-border: #3b454e;
+--toc-heading: #d2d9de;
+--toc-hover-bg: rgba(255, 255, 255, 0.055);
+--toc-hover-border: #59636c;
+--toc-hover-text: #dceaf4;
+--toc-muted: #abb5bd;
+--toc-panel-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.28);
+--toc-rail: #414b54;
+--toc-section-number: #7f8a93;
+--toc-scrollbar: #59636c;
+--toc-surface: rgba(28, 28, 28, 0.96);
+--view-controls-bg: rgba(37, 37, 37, 0.96);
+--view-controls-border: #59636c;
+--view-controls-color: #e0e0e0;
+--view-controls-hover: #303030;
+--view-controls-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.4);
+} </style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const darkStyles = document.getElementById('dark-theme-styles');
+      const storageKey = 'mpark-wg21-theme';
+      const themes = new Set(['system', 'light', 'dark']);
+
+      let theme = 'system';
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (themes.has(stored)) theme = stored;
+      } catch (_) {
+        // Local storage may be unavailable for local files or restricted contexts.
+      }
+
+      function applyTheme(value, persist) {
+        theme = value;
+        root.dataset.theme = value;
+        darkStyles.media = value === 'dark'
+          ? 'screen'
+          : value === 'light' ? 'not all' : 'screen and (prefers-color-scheme: dark)';
+
+        for (const button of document.querySelectorAll('button[data-theme-value]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.themeValue === value));
+        }
+
+        if (!persist) return;
+        try {
+          if (value === 'system') {
+            localStorage.removeItem(storageKey);
+          } else {
+            localStorage.setItem(storageKey, value);
+          }
+        } catch (_) {
+          // The selected theme still applies for this page.
+        }
+      }
+
+      applyTheme(theme, false);
+      document.addEventListener('DOMContentLoaded', () => {
+        applyTheme(theme, false);
+        for (const button of document.querySelectorAll('button[data-theme-value]')) {
+          button.addEventListener('click', () => applyTheme(button.dataset.themeValue, true));
+        }
+      });
+    })();  </script>
+  <link href="data:image/vnd.microsoft.icon;base64,AAABAAIAEBAAAAEAIABoBAAAJgAAACAgAAABACAAqBAAAI4EAAAoAAAAEAAAACAAAAABACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AIJEAACCRAAAgkQAAIJEAACCRAAAgkQAVoJEAN6CRADegkQAWIJEAACCRAAAgkQAAIJEAACCRAAA////AP///wCCRAAAgkQAAIJEAACCRAAsgkQAvoJEAP+CRAD/gkQA/4JEAP+CRADAgkQALoJEAACCRAAAgkQAAP///wD///8AgkQAAIJEABSCRACSgkQA/IJEAP99PQD/dzMA/3czAP99PQD/gkQA/4JEAPyCRACUgkQAFIJEAAD///8A////AHw+AFiBQwDqgkQA/4BBAP9/PxP/uZd6/9rJtf/bybX/upd7/39AFP+AQQD/gkQA/4FDAOqAQgBc////AP///wDKklv4jlEa/3o7AP+PWC//8+3o///////////////////////z7un/kFox/35AAP+GRwD/mVYA+v///wD///8A0Zpk+NmibP+0d0T/8evj///////+/fv/1sKz/9bCs//9/fr//////+/m2/+NRwL/nloA/5xYAPj///8A////ANKaZPjRmGH/5cKh////////////k149/3UwAP91MQD/lmQ//86rhv+USg3/m1YA/5hSAP+bVgD4////AP///wDSmmT4zpJY/+/bx///////8+TV/8mLT/+TVx//gkIA/5lVAP+VTAD/x6B//7aEVv/JpH7/s39J+P///wD///8A0ppk+M6SWP/u2sf///////Pj1f/Nj1T/2KFs/8mOUv+eWhD/lEsA/8aee/+0glT/x6F7/7J8Rvj///8A////ANKaZPjRmGH/48Cf///////+/v7/2qt//82PVP/OkFX/37KJ/86siv+USg7/mVQA/5hRAP+bVgD4////AP///wDSmmT40ppk/9CVXP/69O////////7+/v/x4M//8d/P//7+/f//////9u7n/6tnJf+XUgD/nFgA+P///wD///8A0ppk+NKaZP/RmWL/1qNy//r07///////////////////////+vXw/9akdP/Wnmn/y5FY/6JfFvj///8A////ANKaZFTSmmTo0ppk/9GYYv/Ql1//5cWm//Hg0P/x4ND/5cWm/9GXYP/RmGH/0ppk/9KaZOjVnmpY////AP///wDSmmQA0ppkEtKaZI7SmmT60ppk/9CWX//OkVb/zpFW/9CWX//SmmT/0ppk/NKaZJDSmmQS0ppkAP///wD///8A0ppkANKaZADSmmQA0ppkKtKaZLrSmmT/0ppk/9KaZP/SmmT/0ppkvNKaZCrSmmQA0ppkANKaZAD///8A////ANKaZADSmmQA0ppkANKaZADSmmQA0ppkUtKaZNzSmmTc0ppkVNKaZADSmmQA0ppkANKaZADSmmQA////AP5/AAD4HwAA4AcAAMADAACAAQAAgAEAAIABAACAAQAAgAEAAIABAACAAQAAgAEAAMADAADgBwAA+B8AAP5/AAAoAAAAIAAAAEAAAAABACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AP///wCCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAAyCRACMgkQA6oJEAOqCRACQgkQAEIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAA////AP///wD///8A////AIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRABigkQA5oJEAP+CRAD/gkQA/4JEAP+CRADqgkQAZoJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAAD///8A////AP///wD///8AgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAA4gkQAwoJEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAP+CRAD/gkQAxIJEADyCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAAgkQAAP///wD///8A////AP///wCCRAAAgkQAAIJEAACCRAAAgkQAAIJEAACCRAAWgkQAmIJEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAJyCRAAYgkQAAIJEAACCRAAAgkQAAIJEAACCRAAA////AP///wD///8A////AIJEAACCRAAAgkQAAIJEAACCRAAAgkQAdIJEAPCCRAD/gkQA/4JEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAP+CRAD/gkQA/4JEAPSCRAB4gkQAAIJEAACCRAAAgkQAAIJEAAD///8A////AP///wD///8AgkQAAIJEAACCRAAAgkQASoJEANKCRAD/gkQA/4JEAP+CRAD/g0YA/39AAP9zLgD/bSQA/2shAP9rIQD/bSQA/3MuAP9/PwD/g0YA/4JEAP+CRAD/gkQA/4JEAP+CRADUgkQAToJEAACCRAAAgkQAAP///wD///8A////AP///wB+PwAAgkUAIoJEAKiCRAD/gkQA/4JEAP+CRAD/hEcA/4BBAP9sIwD/dTAA/5RfKv+viF7/vp56/76ee/+wiF7/lWAr/3YxAP9sIwD/f0AA/4RHAP+CRAD/gkQA/4JEAP+CRAD/gkQArIJEACaBQwAA////AP///wD///8A////AIBCAEBzNAD6f0EA/4NFAP+CRAD/gkQA/4VIAP92MwD/bSUA/6N1Tv/ezsL/////////////////////////////////38/D/6V3Uv9uJgD/dTEA/4VJAP+CRAD/gkQA/4JEAP+BQwD/fUAA/4FDAEj///8A////AP///wD///8AzJRd5qBlKf91NgD/dDUA/4JEAP+FSQD/cy4A/3YyAP/PuKP//////////////////////////////////////////////////////9K7qP94NQD/ciwA/4VJAP+CRAD/fkEA/35BAP+LSwD/mlYA6v///wD///8A////AP///wDdpnL/4qx3/8KJUv+PUhf/cTMA/3AsAP90LgD/4dK+/////////////////////////////////////////////////////////////////+TYxf91MAD/dTIA/31CAP+GRwD/llQA/6FcAP+gWwD8////AP///wD///8A////ANGZY/LSm2X/4ap3/92mcP+wdT3/byQA/8mwj////////////////////////////////////////////////////////////////////////////+LYxv9zLgP/jUoA/59bAP+hXAD/nFgA/5xYAPL///8A////AP///wD///8A0ppk8tKaZP/RmWL/1p9q/9ubXv/XqXj////////////////////////////7+fD/vZyG/6BxS/+gcUr/vJuE//r37f//////////////////////3MOr/5dQBf+dVQD/nVkA/5xYAP+cWAD/nFgA8v///wD///8A////AP///wDSmmTy0ppk/9KaZP/SmWP/yohJ//jo2P//////////////////////4NTG/4JDFf9lGAD/bSQA/20kAP9kGAD/fz8S/+Xb0f//////5NG9/6txN/+LOgD/m1QA/51aAP+cWAD/m1cA/5xYAP+cWADy////AP///wD///8A////ANKaZPLSmmT/0ppk/8+TWf/Unmv//v37//////////////////////+TWRr/VwsA/35AAP+ERgD/g0UA/4JGAP9lHgD/kFga/8KXX/+TRwD/jT4A/49CAP+VTQD/n10A/5xYAP+OQQD/lk4A/55cAPL///8A////AP///wD///8A0ppk8tKaZP/SmmT/y4tO/92yiP//////////////////////8NnE/8eCQP+rcTT/ez0A/3IyAP98PgD/gEMA/5FSAP+USwD/jj8A/5lUAP+JNwD/yqV2/694Mf+HNQD/jkAA/82rf/+laBj/jT4A8v///wD///8A////AP///wDSmmTy0ppk/9KaZP/LiUr/4byY///////////////////////gupX/0I5P/+Wuev/Lklz/l1sj/308AP+QSwD/ol0A/59aAP+aVQD/k0oA/8yoh///////+fXv/6pwO//Lp3v///////Pr4f+oay7y////AP///wD///8A////ANKaZPLSmmT/0ppk/8uJSv/hvJj//////////////////////+G7l//Jhkb/0ppk/96nc//fqXX/x4xO/6dkFP+QSQD/llEA/5xXAP+USgD/yaOA///////38uv/qG05/8ijdv//////8efb/6ZpLPL///8A////AP///wD///8A0ppk8tKaZP/SmmT/zIxO/9yxh///////////////////////7dbA/8iEQf/Sm2X/0Zlj/9ScZv/eqHf/2KJv/7yAQf+XTgD/iToA/5lSAP+JNgD/yKFv/611LP+HNQD/jT8A/8qmeP+kZRT/jT4A8v///wD///8A////AP///wDSmmTy0ppk/9KaZP/Pk1n/1J5q//78+//////////////////+/fv/1aFv/8iEQv/Tm2b/0ppl/9GZY//Wn2z/1pZc/9eldf/Bl2b/kUcA/4w9AP+OQAD/lUwA/59eAP+cWQD/jT8A/5ZOAP+eXADy////AP///wD///8A////ANKaZPLSmmT/0ppk/9KZY//KiEn/8d/P///////////////////////47+f/05tm/8iCP//KiEj/yohJ/8eCP//RmGH//vfy///////n1sP/rXQ7/4k4AP+TTAD/nVoA/5xYAP+cVwD/nFgA/5xYAPL///8A////AP///wD///8A0ppk8tKaZP/SmmT/0ptl/8uLTf/aq37////////////////////////////+/fz/6c2y/961jv/etY7/6Myx//78+v//////////////////////3MWv/5xXD/+ORAD/mFQA/51ZAP+cWAD/nFgA8v///wD///8A////AP///wDSmmTy0ppk/9KaZP/SmmT/0ppk/8mFRP/s1b//////////////////////////////////////////////////////////////////////////////+PD/0JFU/7NzMv+WUQD/kUsA/5tXAP+dWQDy////AP///wD///8A////ANKaZP/SmmT/0ppk/9KaZP/Sm2X/z5NZ/8yMT//z5NX/////////////////////////////////////////////////////////////////9Ofa/8yNUP/UmGH/36p5/8yTWv+qaSD/kksA/5ROAPz///8A////AP///wD///8A0ppk5NKaZP/SmmT/0ppk/9KaZP/TnGf/zY9T/82OUv/t1sD//////////////////////////////////////////////////////+7Yw//OkFX/zI5R/9OcZ//SmmP/26V0/9ymdf/BhUf/ol8R6P///wD///8A////AP///wDSmmQ80ppk9tKaZP/SmmT/0ppk/9KaZP/TnGj/zpFW/8qJSv/dson/8uHS//////////////////////////////////Lj0//etIv/y4lL/86QVf/TnGj/0ppk/9KaZP/RmWP/05xn/9ymdfjUnWdC////AP///wD///8A////ANKaZADSmmQc0ppkotKaZP/SmmT/0ppk/9KaZP/Tm2b/0Zli/8qJSf/NjlH/16Z3/+G8mP/myKr/5siq/+G8mP/Xp3f/zY5S/8qISf/RmGH/05tm/9KaZP/SmmT/0ppk/9KaZP/SmmSm0pljINWdaQD///8A////AP///wD///8A0ppkANKaZADSmmQA0ppkQtKaZMrSmmT/0ppk/9KaZP/SmmT/0ptl/9GYYf/Nj1P/y4lL/8qISP/KiEj/y4lK/82PU//RmGH/0ptl/9KaZP/SmmT/0ppk/9KaZP/SmmTO0ppkRtKaZADSmmQA0ppkAP///wD///8A////AP///wDSmmQA0ppkANKaZADSmmQA0ppkANKaZGzSmmTu0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmTw0ppkcNKaZADSmmQA0ppkANKaZADSmmQA////AP///wD///8A////ANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZBLSmmSQ0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppklNKaZBTSmmQA0ppkANKaZADSmmQA0ppkANKaZAD///8A////AP///wD///8A0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQy0ppkutKaZP/SmmT/0ppk/9KaZP/SmmT/0ppk/9KaZP/SmmT/0ppkvtKaZDbSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkAP///wD///8A////AP///wDSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkXNKaZODSmmT/0ppk/9KaZP/SmmT/0ppk5NKaZGDSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA////AP///wD///8A////ANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkBtKaZIbSmmTo0ppk6tKaZIrSmmQK0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZADSmmQA0ppkANKaZAD///8A////AP/8P///+B///+AH//+AAf//AAD//AAAP/AAAA/gAAAHwAAAA8AAAAPAAAADwAAAA8AAAAPAAAADwAAAA8AAAAPAAAADwAAAA8AAAAPAAAADwAAAA8AAAAPAAAADwAAAA+AAAAfwAAAP/AAAP/8AAP//gAH//+AH///4H////D//" rel="icon" />
+  
+</head>
+<body class="has-toc" data-syntax-highlighting="on" data-deleted-text="show">
+<header class="toc-mobile-bar">
+<div class="toc-mobile-title">Unevaluated operands</div>
+<form class="view-controls">
+<fieldset class="theme-switcher">
+<legend>Theme</legend>
+<button type="button" data-theme-value="system" aria-label="Use system theme" aria-pressed="true" title="Use system theme">
+<span class="theme-icon" aria-hidden="true">◐</span><span class="theme-label">System</span>
+</button>
+<button type="button" data-theme-value="light" aria-label="Use light theme" aria-pressed="false" title="Use light theme">
+<span class="theme-icon" aria-hidden="true">☀</span><span class="theme-label">Light</span>
+</button>
+<button type="button" data-theme-value="dark" aria-label="Use dark theme" aria-pressed="false" title="Use dark theme">
+<span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span>
+</button>
+</fieldset>
+<label for="no-syntax-highlighting-toggle">
+<input id="no-syntax-highlighting-toggle" type="checkbox"></input>
+<span>No syntax highlighting</span>
+</label>
+<label for="hide-deleted-text-toggle">
+<input id="hide-deleted-text-toggle" type="checkbox"></input>
+<span>Hide deleted text</span>
+</label>
+</form>
+<button class="toc-mobile-trigger" type="button" aria-label="Open table of contents" aria-expanded="false" aria-controls="toc-dialog">
+<span class="toc-menu-icon" aria-hidden="true"></span>
+<span class="toc-mobile-trigger-label">Contents</span>
+</button>
+</header>
+<dialog id="toc-dialog" class="toc-dialog" aria-modal="true" aria-labelledby="toc-dialog-title">
+<header class="toc-dialog-header">
+<div class="toc-dialog-heading">
+<div class="toc-dialog-eyebrow">Contents</div>
+<h2 id="toc-dialog-title" class="toc-dialog-title">Unevaluated
+operands</h2>
+</div>
+<button class="toc-dialog-close" type="button" aria-label="Close table of contents">×</button>
+</header>
+<nav class="toc-dialog-nav" aria-label="Table of contents">
+</nav>
+</dialog>
+<div class="wrapper">
+<header id="title-block-header">
+<h1 class="title" style="text-align:center">Unevaluated operands</h1>
+<table>
+  <tr>
+    <td>Document #:</td>
+    <td>
+      <span class="document-info">
+        <span>Nxxxx</span>
+      </span>
+    </td>
+  </tr>
+  <tr>
+    <td>Date:</td>
+    <td>2026-11-09</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top">Project:</td>
+    <td>Programming Language C++</td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top">Audience:</td>
+    <td>
+      WG14<br>
+    </td>
+  </tr>
+  <tr>
+    <td style="vertical-align:top">Reply-to:</td>
+    <td>
+      Vlad Serebrennikov<br>&lt;<a href="mailto:serebrennikov.vladislav@gmail.com" class="email">serebrennikov.vladislav@gmail.com</a>&gt;<br>
+      Aaron Ballman<br>&lt;<a href="mailto:aaron@aaronballman.com" class="email">aaron@aaronballman.com</a>&gt;<br>
+    </td>
+  </tr>
+</table>
+</header>
+<div style="clear:both">
+<nav id="TOC" class="table-of-contents" role="doc-toc" aria-label="Table of contents">
+<div class="toc-chrome">
+<div class="toc-title-row">
+<h1 id="toctitle" class="table-of-contents-title">Contents</h1>
+<button class="toc-expand-toggle" type="button" hidden aria-expanded="false">Expand</button>
+</div>
+<div class="toc-progress" aria-hidden="true"><span class="toc-progress-bar"></span></div>
+</div>
+<ul>
+<li><a href="#abstract" id="toc-abstract"><span class="toc-section-number">1</span> Abstract</a></li>
+<li><a href="#approach" id="toc-approach"><span class="toc-section-number">2</span> Approach</a></li>
+<li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">3</span> Proposed wording</a>
+<ul>
+<li><a href="#access-verb" id="toc-access-verb"><span class="toc-section-number">3.1</span> 3.1 access (verb)</a></li>
+<li><a href="#program-semantics" id="toc-program-semantics"><span class="toc-section-number">3.2</span> 5.2.2.4 Program semantics</a></li>
+<li><a href="#characteristics-of-floating-types-float.h" id="toc-characteristics-of-floating-types-float.h"><span class="toc-section-number">3.3</span> 5.3.5.3.3 Characteristics of
+floating types
+<code class="sourceCode cpp"><span class="op">&lt;</span><span class="dt">float</span><span class="op">.</span>h<span class="op">&gt;</span></code></a></li>
+<li><a href="#storage-durations-of-objects" id="toc-storage-durations-of-objects"><span class="toc-section-number">3.4</span> 6.2.4 Storage durations of
+objects</a></li>
+<li><a href="#lvalues-arrays-and-function-designators" id="toc-lvalues-arrays-and-function-designators"><span class="toc-section-number">3.5</span> 6.3.3.1 Lvalues, arrays, and
+function designators</a></li>
+<li><a href="#void" id="toc-void"><span class="toc-section-number">3.6</span> 6.3.3.2 void</a></li>
+<li><a href="#preprocessing-numbers" id="toc-preprocessing-numbers"><span class="toc-section-number">3.7</span> 6.4.9 Preprocessing
+numbers</a></li>
+<li><a href="#expressions" id="toc-expressions"><span class="toc-section-number">3.8</span> 6.5.1 Expressions</a></li>
+<li><a href="#generic-selection" id="toc-generic-selection"><span class="toc-section-number">3.9</span> 6.5.2.1 Generic selection</a></li>
+<li><a href="#function-calls" id="toc-function-calls"><span class="toc-section-number">3.10</span> 6.5.3.3 Function calls</a></li>
+<li><a href="#compound-literals" id="toc-compound-literals"><span class="toc-section-number">3.11</span> 6.5.3.6 Compound
+literals</a></li>
+<li><a href="#address-and-indirection-operators" id="toc-address-and-indirection-operators"><span class="toc-section-number">3.12</span> 6.5.4.3 Address and indirection
+operators</a></li>
+<li><a href="#the-sizeof-_countof-and-alignof-operators" id="toc-the-sizeof-_countof-and-alignof-operators"><span class="toc-section-number">3.13</span> 6.5.4.5 The
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
+<code class="sourceCode cpp">_Countof</code>, and
+<code class="sourceCode cpp"><span class="kw">alignof</span></code>
+operators</a></li>
+<li><a href="#cast-operators" id="toc-cast-operators"><span class="toc-section-number">3.14</span> 6.5.5 Cast operators</a></li>
+<li><a href="#additive-operators" id="toc-additive-operators"><span class="toc-section-number">3.15</span> 6.5.7 Additive operators</a></li>
+<li><a href="#logical-and-operator" id="toc-logical-and-operator"><span class="toc-section-number">3.16</span> 6.5.14 Logical AND
+operator</a></li>
+<li><a href="#logical-or-operator" id="toc-logical-or-operator"><span class="toc-section-number">3.17</span> 6.5.15 Logical OR
+operator</a></li>
+<li><a href="#conditional-operator" id="toc-conditional-operator"><span class="toc-section-number">3.18</span> 6.5.16 Conditional
+operator</a></li>
+<li><a href="#compound-assignment" id="toc-compound-assignment"><span class="toc-section-number">3.19</span> 6.5.17.3 Compound
+assignment</a></li>
+<li><a href="#comma-operator" id="toc-comma-operator"><span class="toc-section-number">3.20</span> 6.5.18 Comma operator</a></li>
+<li><a href="#constant-expressions" id="toc-constant-expressions"><span class="toc-section-number">3.21</span> 6.6.1 Constant
+expressions</a></li>
+<li><a href="#storage-class-specifiers" id="toc-storage-class-specifiers"><span class="toc-section-number">3.22</span> 6.7.2 Storage-class
+specifiers</a></li>
+<li><a href="#typeof-specifiers" id="toc-typeof-specifiers"><span class="toc-section-number">3.23</span> 6.7.3.6 Typeof
+specifiers</a></li>
+<li><a href="#alignment-specifier" id="toc-alignment-specifier"><span class="toc-section-number">3.24</span> 6.7.6 Alignment
+specifier</a></li>
+<li><a href="#array-declarators" id="toc-array-declarators"><span class="toc-section-number">3.25</span> 6.7.7.3 Array
+declarators</a></li>
+<li><a href="#type-definitions" id="toc-type-definitions"><span class="toc-section-number">3.26</span> 6.7.9 Type definitions</a></li>
+<li><a href="#statements-and-blocks" id="toc-statements-and-blocks"><span class="toc-section-number">3.27</span> 6.8.1 Statements and
+blocks</a></li>
+<li><a href="#expression-and-null-statements" id="toc-expression-and-null-statements"><span class="toc-section-number">3.28</span> 6.8.4 Expression and null
+statements</a></li>
+<li><a href="#external-definitions" id="toc-external-definitions"><span class="toc-section-number">3.29</span> 6.9.1 External
+definitions</a></li>
+<li><a href="#embed-preprocessing-directive" id="toc-embed-preprocessing-directive"><span class="toc-section-number">3.30</span> 6.10.4.1 #embed preprocessing
+directive</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 data-number="1" id="abstract"><span class="header-section-number">1</span> Abstract<a href="#abstract" class="self-link"></a></h1>
+<p><a href="https://open-std.org/JTC1/SC22/WG14/www/docs/n3909.htm">N3909</a>
+“Discarded VI” introduces a notion of “discarded”. We think that it is
+confusing given the long-existing notion of discarded expression in C++,
+and not necessary to achieve the normative wording effect. This paper
+proposes an alternative wording for that paper.</p>
+<h1 data-number="2" id="approach"><span class="header-section-number">2</span> Approach<a href="#approach" class="self-link"></a></h1>
+<p>It is clarified that when an expression is not evaluated, the
+functions and object referenced by it or its subexpressions are not
+required to have definitions, i.e. those usages are not visible for the
+linker.</p>
+<h1 data-number="3" id="proposed-wording"><span class="header-section-number">3</span> Proposed wording<a href="#proposed-wording" class="self-link"></a></h1>
+<h2 data-number="3.1" id="access-verb"><span class="header-section-number">3.1</span> 3.1 access (verb)<a href="#access-verb" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-1" id="pnum-1" class="marginalized">4</a></span> Note 3 to entry: Expressions that are
+not evaluated do not access objects.</p>
+</blockquote>
+<h2 data-number="3.2" id="program-semantics"><span class="header-section-number">3.2</span> 5.2.2.4 Program semantics<a href="#program-semantics" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-2" id="pnum-2" class="marginalized">3</a></span> <em>Evaluation</em> of an expression
+in general includes both value computations and initiation of side
+effects. Value computation for an lvalue expression includes determining
+the identity of the designated object. <span class="add"><ins>Some
+expressions are <em>unevaluated operands</em>; unevaluated operands are
+not evaluated.</ins></span></p>
+<p><span class="marginalizedparent"><a href="#pnum-3" id="pnum-3" class="marginalized">4</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-4" id="pnum-4" class="marginalized">5</a></span> In the abstract machine, all
+expressions are evaluated as specified by the semantics. An actual
+implementation is not required to evaluate part of an expression if it
+can deduce that its value is not used and that no needed side effects
+are produced (including any caused by calling a function or through
+volatile access to an object).</p>
+<p><span class="marginalizedparent"><a href="#pnum-5" id="pnum-5" class="marginalized">6</a></span> [. . .] The least requirements on a
+conforming implementation are:</p>
+<ul>
+<li>Volatile accesses to objects are evaluated strictly according to the
+rules of the abstract machine.</li>
+<li>At program termination, all data written into files shall be
+identical to the result that execution of the program according to the
+abstract semantics would have produced.</li>
+<li>The input and output dynamics of interactive devices shall take
+place as specified in 7.24.3. The intent of these requirements is that
+unbuffered or line-buffered output appear as soon as possible, to ensure
+that prompting messages appear prior to a program waiting for
+input.</li>
+</ul>
+<p>This is the <em>observable behavior</em> of the program.</p>
+</blockquote>
+<h2 data-number="3.3" id="characteristics-of-floating-types-float.h"><span class="header-section-number">3.3</span> 5.3.5.3.3 Characteristics of
+floating types
+<code class="sourceCode cpp"><span class="op">&lt;</span><span class="dt">float</span><span class="op">.</span>h<span class="op">&gt;</span></code><a href="#characteristics-of-floating-types-float.h" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">28</a></span> Each of the signaling NaN macros</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>      FLT_SNAN</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>      DBL_SNAN</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>      LDBL_SNAN</span></code></pre></div>
+<p>is defined if and only if the respective type contains signaling
+NaNs. They expand to a constant expression of the respective type
+representing a signaling NaN. If a signaling NaN macro, optionally
+preceded by the unary + or - operator, is used as an initializer that is
+evaluated at translation time to initialize an object of the same type,
+the object is initialized with a signaling NaN value.</p>
+</blockquote>
+<h2 data-number="3.4" id="storage-durations-of-objects"><span class="header-section-number">3.4</span> 6.2.4 Storage durations of
+objects<a href="#storage-durations-of-objects" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-7" id="pnum-7" class="marginalized">2</a></span> The lifetime of an object is the
+portion of program execution during which storage is guaranteed to be
+reserved for it. An object exists, has a constant address, if
+any,<sup>20)</sup> and retains its last-stored value throughout its
+lifetime.<sup>21)</sup> If an object is referred to outside of its
+lifetime, the behavior is undefined. If a pointer value is used in an
+evaluation after the object the pointer points to (or just past) reaches
+the end of its lifetime, the behavior is undefined. The representation
+of a pointer object becomes indeterminate when the object the pointer
+points to (or just past) reaches the end of its lifetime.</p>
+<p><span class="marginalizedparent"><a href="#pnum-8" id="pnum-8" class="marginalized">footnote20</a></span> The term “constant address”
+means that two pointers to the object constructed at possibly different
+times will compare equal. The address can be different during two
+different executions of the same program.</p>
+<p><span class="marginalizedparent"><a href="#pnum-9" id="pnum-9" class="marginalized">footnote21</a></span> In the case of a volatile
+object, the last store is not required to be explicit in the
+program.</p>
+<p><span class="marginalizedparent"><a href="#pnum-10" id="pnum-10" class="marginalized">3</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-11" id="pnum-11" class="marginalized">4</a></span> An object whose identifier is declared
+with the storage-class specifier
+<code class="sourceCode cpp"><span class="kw">thread_local</span></code>
+has <em>thread storage duration</em>. Its explicit or implicit
+initializer is evaluated prior to program execution, its lifetime is the
+entire execution of the thread for which it is created, and its stored
+value is initialized with the previously determined value when the
+thread is started. There is a distinct object per thread, and use of the
+declared name in an expression refers to the object associated with the
+thread evaluating the expression. The result of attempting to indirectly
+access an object with thread storage duration from a thread other than
+the one with which the object is associated is
+implementation-defined.</p>
+<p><span class="marginalizedparent"><a href="#pnum-12" id="pnum-12" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-13" id="pnum-13" class="marginalized">6</a></span> For such an object that has a known
+constant size, see 6.2.5, its lifetime extends from entry into the block
+with which it is associated until execution of that block ends in any
+way. (Entering an enclosed block or calling a function suspends, but
+does not end, execution of the current block.) If the block is entered
+recursively, a new instance of the object is created each time. The
+initial representation of the object is indeterminate. If an
+initialization is specified for the object and it is not specified with
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>,
+it is performed each time the declaration or compound literal is reached
+in the execution of the block; if it is specified with
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
+the initializer is evaluated once at translation time and the new
+instance of the object is initialized to that fixed value each time the
+specification is reached; otherwise, the representation of the object
+becomes indeterminate each time the declaration is reached.</p>
+<p><span class="marginalizedparent"><a href="#pnum-14" id="pnum-14" class="marginalized">7</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-15" id="pnum-15" class="marginalized">8</a></span> A non-lvalue expression with structure
+or union type, where the structure or union contains a member with array
+type (including, recursively, members of all contained structures and
+unions) refers to an object with automatic storage duration and
+temporary lifetime.<sup>23)</sup> Its lifetime begins when the
+expression is evaluated and its initial value is the value of the
+expression. Its lifetime ends when the evaluation of the containing full
+expression ends. Any attempt to modify an object with temporary lifetime
+results in undefined behavior. An object with temporary lifetime behaves
+as if it were declared with the type of its value for the purposes of
+effective type. Such an object may not have a unique address.</p>
+<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">footnote23</a></span> The address of such an object
+is taken implicitly when an array member is accessed.</p>
+</blockquote>
+<h2 data-number="3.5" id="lvalues-arrays-and-function-designators"><span class="header-section-number">3.5</span> 6.3.3.1 Lvalues, arrays, and
+function designators<a href="#lvalues-arrays-and-function-designators" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">1</a></span> An lvalue is an expression (with an
+object type other than
+<code class="sourceCode cpp"><span class="dt">void</span></code>) that
+potentially designates an object;<sup>43)</sup> if an lvalue does not
+designate an object when it is evaluated, the behavior is undefined.
+When an object is said to have a particular type, the type is specified
+by the lvalue used to designate the object. A <em>modifiable lvalue</em>
+is an lvalue that does not have array type, does not have an incomplete
+type, does not have a const-qualified type, and if it is a structure or
+union, does not have any member (including, recursively, any member or
+element of all contained aggregates or unions) with a const-qualified
+type.</p>
+<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">footnote43</a></span> The name “lvalue” comes
+originally from the assignment expression
+<code class="sourceCode cpp">E1 <span class="op">=</span> E2</code>, in
+which the left operand <code class="sourceCode cpp">E1</code> is
+required to be a (modifiable) lvalue. It is perhaps better considered as
+representing an object “locator value”. What is sometimes called
+“rvalue” is in this document described as the “value of an expression”.
+An obvious example of an lvalue is an identifier of an object. As a
+further example, if <code class="sourceCode cpp">E</code> is a unary
+expression that is a pointer to an object,
+<code class="sourceCode cpp"><span class="op">*</span>E</code> is an
+lvalue that designates the object to which
+<code class="sourceCode cpp">E</code> points.</p>
+</blockquote>
+<h2 data-number="3.6" id="void"><span class="header-section-number">3.6</span> 6.3.3.2 void<a href="#void" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">1</a></span> An expression that has type
+<code class="sourceCode cpp"><span class="dt">void</span></code> is a
+<code class="sourceCode cpp"><span class="dt">void</span></code>
+<em>expression</em>. If an expression of any other type is evaluated as
+a void expression, its value or designator is discarded. (A void
+expression is evaluated for its side effects.)</p>
+</blockquote>
+<h2 data-number="3.7" id="preprocessing-numbers"><span class="header-section-number">3.7</span> 6.4.9 Preprocessing numbers<a href="#preprocessing-numbers" class="self-link"></a></h2>
+<h3 data-number="3.7.1" id="semantics"><span class="header-section-number">3.7.1</span> Semantics<a href="#semantics" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">4</a></span> A preprocessing number does not have
+type or a value; it acquires both after a successful conversion (as part
+of translation phase 7 (5.2.1.2)) to a floating or integer literal. This
+notwithstanding for the evaluation of expressions within conditional
+source inclusion (6.10.2) and to determine the
+<code class="sourceCode cpp">limit</code> parameter for binary resource
+inclusion (6.10.4), preprocessing numbers which have the form of an
+integer literal are interpreted as such. For the determination of a line
+number in a
+<code class="sourceCode cpp"><span class="pp">#line</span></code>
+directive (6.10.6), digit sequences that match the requirements for a
+preprocessing number are interpreted as numbers as well and the
+interpretation is of a decimal integer, even if the leading digit is
+<code class="sourceCode cpp"><span class="dv">0</span></code>.</p>
+</blockquote>
+<h2 data-number="3.8" id="expressions"><span class="header-section-number">3.8</span> 6.5.1 Expressions<a href="#expressions" class="self-link"></a></h2>
+<h3 data-number="3.8.1" id="semantics-1"><span class="header-section-number">3.8.1</span> Semantics<a href="#semantics-1" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">4</a></span> The grouping of operators and operands
+is indicated by the syntax.<sup>67)</sup> <span class="add"><ins>Subexpressions of an unevaluated operand are
+unevaluated operands.</ins></span> Except as specified later, side
+effects and value computations of subexpressions are
+unsequenced.<sup>68)</sup></p>
+<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">footnote67</a></span> The syntax specifies the
+precedence of operators in the evaluation of an expression, which is the
+same as the order of the major subclauses of this subclause, highest
+precedence first. Thus, for example, the expressions allowed as the
+operands of the binary
+<code class="sourceCode cpp"><span class="op">+</span></code> operator
+(6.5.7) are those expressions defined in 6.5.2 through 6.5.7. The
+exceptions are cast expressions (6.5.5) as operands of unary operators
+(6.5.4), and an operand contained between any of the following pairs of
+operators: grouping parentheses
+<code class="sourceCode cpp"><span class="op">()</span></code> (6.5.2),
+generic selection parentheses
+<code class="sourceCode cpp"><span class="op">()</span></code>
+(6.5.2.1), subscripting brackets
+<code class="sourceCode cpp"><span class="op">[]</span></code>
+(6.5.3.2), function-call parentheses
+<code class="sourceCode cpp"><span class="op">()</span></code>
+(6.5.3.3), and the conditional operator
+<code class="sourceCode cpp"><span class="op">?:</span></code> (6.5.16).
+Within each major subclause, the operators have the same precedence.
+Left- or right-associativity is indicated in each subclause by the
+syntax for the expressions discussed therein.</p>
+<p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">footnote68</a></span> In an expression that is
+evaluated more than once during the execution of a program, unsequenced
+and indeterminately sequenced evaluations of its subexpressions can be
+performed inconsistently in different evaluations.</p>
+<p><span class="marginalizedparent"><a href="#pnum-24" id="pnum-24" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">6</a></span> If an <em>exceptional condition</em>
+occurs during the evaluation of an expression (that is, if the result is
+not mathematically defined or not in the range of representable values
+for its type), the behavior is undefined.</p>
+</blockquote>
+<h2 data-number="3.9" id="generic-selection"><span class="header-section-number">3.9</span> 6.5.2.1 Generic selection<a href="#generic-selection" class="self-link"></a></h2>
+<h3 data-number="3.9.1" id="semantics-2"><span class="header-section-number">3.9.1</span> Semantics<a href="#semantics-2" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand, array
+length expressions, and typeof operators contained in the type names of
+generic associations are <span class="rm"><del>not
+evaluated</del></span> <span class="add"><ins>unevaluated
+operands</ins></span>. If a generic selection has a generic association
+with a type name that is compatible with the controlling type, then the
+result expression of the generic selection is the expression in that
+generic association. Otherwise, the result expression of the generic
+selection is the expression in the default generic association. None of
+the expressions from any other generic association of the generic
+selection is evaluated.</p>
+</blockquote>
+<h2 data-number="3.10" id="function-calls"><span class="header-section-number">3.10</span> 6.5.3.3 Function calls<a href="#function-calls" class="self-link"></a></h2>
+<h3 data-number="3.10.1" id="semantics-3"><span class="header-section-number">3.10.1</span> Semantics<a href="#semantics-3" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">4</a></span> An argument can be an expression of
+any complete object type. In preparing for the call to a function, the
+arguments are evaluated, and each parameter is assigned the value of the
+corresponding argument.<sup>77)</sup></p>
+<p><span class="marginalizedparent"><a href="#pnum-28" id="pnum-28" class="marginalized">footnote77</a></span> A function can change the
+values of its parameters, but these changes cannot affect the values of
+the arguments. On the other hand, it is possible to pass a pointer to an
+object, and the function can then change the value of the object pointed
+to. A parameter declared to have array or function type is adjusted to
+have a pointer type as described in 6.7.7.4.</p>
+</blockquote>
+<h2 data-number="3.11" id="compound-literals"><span class="header-section-number">3.11</span> 6.5.3.6 Compound literals<a href="#compound-literals" class="self-link"></a></h2>
+<h3 data-number="3.11.1" id="semantics-4"><span class="header-section-number">3.11.1</span> Semantics<a href="#semantics-4" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-29" id="pnum-29" class="marginalized">5</a></span> For a <em>compound literal</em>
+associated with function prototype scope:</p>
+<ul>
+<li>the type is determined as if in block scope and no object is
+created;</li>
+<li>if it is a compound literal constant it is evaluated at translation
+time;</li>
+<li>if it is not a compound literal constant, neither the compound
+literal as a whole nor any of the initializers are evaluated.</li>
+</ul>
+<p>Otherwise, a compound literal provides access to an unnamed object
+whose value, type, storage duration, initializer, and other properties
+are as if given by the definition syntax in the constraints.</p>
+<p><span class="marginalizedparent"><a href="#pnum-30" id="pnum-30" class="marginalized">6</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-31" id="pnum-31" class="marginalized">7</a></span> If the storage-class specifiers are
+absent or contain
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>,
+<code class="sourceCode cpp"><span class="kw">static</span></code>,
+<code class="sourceCode cpp"><span class="kw">register</span></code>, or
+<code class="sourceCode cpp"><span class="kw">thread_local</span></code>
+the behavior is as if the object were declared and initialized in the
+corresponding scope with these storage-class specifiers; if another
+storage-class specifier is present, the behavior is undefined. If the
+storage-class specifier
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code> is
+present, the initializer is evaluated at translation time. Otherwise, if
+the storage duration is automatic, the initializer is evaluated at each
+evaluation of the compound literal; if the storage duration is static or
+thread the initializer is (as if) evaluated once prior to program
+startup.</p>
+</blockquote>
+<h2 data-number="3.12" id="address-and-indirection-operators"><span class="header-section-number">3.12</span> 6.5.4.3 Address and
+indirection operators<a href="#address-and-indirection-operators" class="self-link"></a></h2>
+<h3 data-number="3.12.1" id="semantics-5"><span class="header-section-number">3.12.1</span> Semantics<a href="#semantics-5" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-32" id="pnum-32" class="marginalized">3</a></span> The unary
+<code class="sourceCode cpp"><span class="op">&amp;</span></code>
+operator yields the address of its operand. If the operand has type
+“<em>type</em>”, the result has type “pointer to <em>type</em>”. If the
+operand is the result of a unary
+<code class="sourceCode cpp"><span class="op">*</span></code> operator,
+neither that operator nor the
+<code class="sourceCode cpp"><span class="op">&amp;</span></code>
+operator is evaluated and the result is as if both were omitted, except
+that the constraints on the operators still apply and the result is not
+an lvalue. Similarly, if the operand is the result of a
+<code class="sourceCode cpp"><span class="op">[]</span></code> operator,
+neither the
+<code class="sourceCode cpp"><span class="op">&amp;</span></code>
+operator nor the access to the value that is implied by the
+<code class="sourceCode cpp"><span class="op">[]</span></code> is
+evaluated and the result is as if the
+<code class="sourceCode cpp"><span class="op">&amp;</span></code>
+operator were removed and the
+<code class="sourceCode cpp"><span class="op">[]</span></code> operator
+were changed to a
+<code class="sourceCode cpp"><span class="op">+</span></code> operator.
+Otherwise, the result is a pointer to the object or function designated
+by its operand.</p>
+</blockquote>
+<h2 data-number="3.13" id="the-sizeof-_countof-and-alignof-operators"><span class="header-section-number">3.13</span> 6.5.4.5 The
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
+<code class="sourceCode cpp">_Countof</code>, and
+<code class="sourceCode cpp"><span class="kw">alignof</span></code>
+operators<a href="#the-sizeof-_countof-and-alignof-operators" class="self-link"></a></h2>
+<h3 data-number="3.13.1" id="semantics-6"><span class="header-section-number">3.13.1</span> Semantics<a href="#semantics-6" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-33" id="pnum-33" class="marginalized">2</a></span> The
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>
+operator yields the size (in bytes) of its operand, which can be an
+expression or the parenthesized name of a type. The size is determined
+from the type of the operand. The result is an integer. If the type of
+the operand does not have a known constant size, the operand is
+evaluated; otherwise, the operand is <span class="rm"><del>not
+evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>
+and the expression is an integer constant expression.</p>
+<p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">3</a></span> The
+<code class="sourceCode cpp"><span class="kw">alignof</span></code>
+operator yields the alignment requirement of its operand type. The
+operand is <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>unevaluated</ins></span> and the expression is an
+integer constant expression. When applied to an array type, the result
+is the alignment requirement of the element type.</p>
+<p><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">4</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">5</a></span> The
+<code class="sourceCode cpp">_Countof</code> operator yields the number
+of elements of its operand. The number of elements is determined from
+the type of the operand. The result is an integer. If the number of
+elements of the array type is variable, the operand is evaluated;
+otherwise, the operand is <span class="rm"><del>not
+evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>
+and the expression is an integer constant expression.</p>
+</blockquote>
+<h2 data-number="3.14" id="cast-operators"><span class="header-section-number">3.14</span> 6.5.5 Cast operators<a href="#cast-operators" class="self-link"></a></h2>
+<h3 data-number="3.14.1" id="semantics-7"><span class="header-section-number">3.14.1</span> Semantics<a href="#semantics-7" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-37" id="pnum-37" class="marginalized">5</a></span> Array length expressions and typeof
+operators contained in a type name used with a cast operator are
+evaluated whenever the cast expression is evaluated.</p>
+</blockquote>
+<h2 data-number="3.15" id="additive-operators"><span class="header-section-number">3.15</span> 6.5.7 Additive operators<a href="#additive-operators" class="self-link"></a></h2>
+<h3 data-number="3.15.1" id="semantics-8"><span class="header-section-number">3.15.1</span> Semantics<a href="#semantics-8" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-38" id="pnum-38" class="marginalized">9</a></span> When an expression that has integer
+type is added to or subtracted from a pointer, the result has the type
+of the pointer operand. If the pointer operand points to an element of
+an array object, and the array is large enough, the result points to an
+element offset from the original element such that the difference of the
+subscripts of the resulting and original array elements equals the
+integer expression. In other words, if the expression
+<code class="sourceCode cpp">P</code> points to the
+<em>i</em><sup>th</sup> element of an array object, the expressions
+<code class="sourceCode cpp"><span class="op">(</span>P<span class="op">)+</span>N</code>
+(equivalently,
+<code class="sourceCode cpp">N<span class="op">+(</span>P<span class="op">)</span></code>)
+and
+<code class="sourceCode cpp"><span class="op">(</span>P<span class="op">)-</span>N</code>
+(where <code class="sourceCode cpp">N</code> has the value <em>n</em>)
+point to, respectively, the <em>(i + n)</em><sup>th</sup> and <em>(i −
+n)</em><sup>th</sup> elements of the array object, provided they exist.
+Moreover, if the expression <code class="sourceCode cpp">P</code> points
+to the last element of an array object, the expression
+<code class="sourceCode cpp"><span class="op">(</span>P<span class="op">)+</span><span class="dv">1</span></code>
+points one past the last element of the array object, and if the
+expression <code class="sourceCode cpp">Q</code> points one past the
+last element of an array object, the expression
+<code class="sourceCode cpp"><span class="op">(</span>Q<span class="op">)-</span><span class="dv">1</span></code>
+points to the last element of the array object. If the pointer operand
+is not null, and the pointer operand and result do not point to elements
+of the same array object or one past the last element of the array
+object, the behavior is undefined. If the pointer operand is a null
+pointer value and the integer operand is nonzero, the behavior is
+undefined.<sup>89)</sup> If the addition or subtraction produces an
+overflow, the behavior is undefined. If the pointer operand is null or
+the result points one past the last element of the array object, it
+shall not be used as the operand of a unary
+<code class="sourceCode cpp"><span class="op">*</span></code> operator
+that is evaluated.</p>
+<p><span class="marginalizedparent"><a href="#pnum-39" id="pnum-39" class="marginalized">footnote89</a></span> Thus, the expression
+<code class="sourceCode cpp">ptr <span class="op">+</span> N</code>
+(where <code class="sourceCode cpp">ptr</code> is a null pointer value)
+is defined to result in a null pointer value when
+<code class="sourceCode cpp">N</code> is zero and has undefined behavior
+otherwise.</p>
+</blockquote>
+<h2 data-number="3.16" id="logical-and-operator"><span class="header-section-number">3.16</span> 6.5.14 Logical AND operator<a href="#logical-and-operator" class="self-link"></a></h2>
+<h3 data-number="3.16.1" id="semantics-9"><span class="header-section-number">3.16.1</span> Semantics<a href="#semantics-9" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-40" id="pnum-40" class="marginalized">4</a></span> Unlike the bitwise binary
+<code class="sourceCode cpp"><span class="op">&amp;</span></code>
+operator, the
+<code class="sourceCode cpp"><span class="op">&amp;&amp;</span></code>
+operator guarantees left-to-right evaluation; if the second operand is
+evaluated, there is a sequence point between the evaluations of the
+first and second operands. If the first operand compares equal to 0, the
+second operand is not evaluated.</p>
+</blockquote>
+<h2 data-number="3.17" id="logical-or-operator"><span class="header-section-number">3.17</span> 6.5.15 Logical OR operator<a href="#logical-or-operator" class="self-link"></a></h2>
+<h3 data-number="3.17.1" id="semantics-10"><span class="header-section-number">3.17.1</span> Semantics<a href="#semantics-10" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-41" id="pnum-41" class="marginalized">4</a></span> Unlike the bitwise
+<code class="sourceCode cpp"><span class="op">|</span></code> operator,
+the <code class="sourceCode cpp"><span class="op">||</span></code>
+operator guarantees left-to-right evaluation; if the second operand is
+evaluated, there is a sequence point between the evaluations of the
+first and second operands. If the first operand compares unequal to 0,
+the second operand is not evaluated.</p>
+</blockquote>
+<h2 data-number="3.18" id="conditional-operator"><span class="header-section-number">3.18</span> 6.5.16 Conditional operator<a href="#conditional-operator" class="self-link"></a></h2>
+<h3 data-number="3.18.1" id="constraints"><span class="header-section-number">3.18.1</span> Constraints<a href="#constraints" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">5</a></span> If one operand is a pointer to a
+variably modified type and the other operand is a null pointer constant
+or has type <code class="sourceCode cpp">nullptr_t</code>, the variably
+modified type shall not depend on array length expressions that would
+remain unevaluated when the corresponding operand is not evaluated. When
+recursively forming a composite type to determine the result type, no
+composite type shall be formed from an array of unknown length that is
+not part of a declaration for a function parameter and an array whose
+length expression remains unevaluated when the corresponding operand is
+not evaluated.</p>
+</blockquote>
+<h3 data-number="3.18.2" id="semantics-11"><span class="header-section-number">3.18.2</span> Semantics<a href="#semantics-11" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-43" id="pnum-43" class="marginalized">6</a></span> The first operand is evaluated; there
+is a sequence point between its evaluation and the evaluation of the
+second or third operand (whichever is evaluated). The second operand is
+evaluated only if the first compares unequal to 0; the third operand is
+evaluated only if the first compares equal to 0; the result is the value
+of the second or third operand (whichever is evaluated), converted to
+the type described subsequently in this subclause.<sup>94)</sup></p>
+<p><span class="marginalizedparent"><a href="#pnum-44" id="pnum-44" class="marginalized">footnote94</a></span> A conditional expression does
+not yield an lvalue.</p>
+<p><span class="marginalizedparent"><a href="#pnum-45" id="pnum-45" class="marginalized">7</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-46" id="pnum-46" class="marginalized">9</a></span> All array length expressions that are
+not an integer constant expression and which are part of the type of the
+operand that is not evaluated are treated as unspecified lengths in the
+determination of type compatibility and when forming the composite type
+according to 6.2.7.</p>
+</blockquote>
+<h2 data-number="3.19" id="compound-assignment"><span class="header-section-number">3.19</span> 6.5.17.3 Compound assignment<a href="#compound-assignment" class="self-link"></a></h2>
+<h3 data-number="3.19.1" id="semantics-12"><span class="header-section-number">3.19.1</span> Semantics<a href="#semantics-12" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-47" id="pnum-47" class="marginalized">4</a></span> A <em>compound assignment</em> of the
+form
+<code class="sourceCode cpp">E1 op<span class="op">=</span> E2</code> is
+equivalent to the simple assignment expression
+<code class="sourceCode cpp">E1 <span class="op">=</span> E1 op <span class="op">(</span>E2<span class="op">)</span></code>,
+except that the lvalue <code class="sourceCode cpp">E1</code> is
+evaluated only once, and with respect to an indeterminately sequenced
+function call, the operation of a compound assignment is a single
+evaluation. If <code class="sourceCode cpp">E1</code> has an atomic
+type, compound assignment is a read-modify-write operation with
+<code class="sourceCode cpp">memory_order_seq_cst</code> memory order
+semantics.</p>
+</blockquote>
+<h2 data-number="3.20" id="comma-operator"><span class="header-section-number">3.20</span> 6.5.18 Comma operator<a href="#comma-operator" class="self-link"></a></h2>
+<h3 data-number="3.20.1" id="semantics-13"><span class="header-section-number">3.20.1</span> Semantics<a href="#semantics-13" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">2</a></span> The left operand of a comma operator
+is evaluated as a void expression; there is a sequence point between its
+evaluation and that of the right operand. Then the right operand is
+evaluated; the result has its type and value.97)</p>
+<p><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">footnote97</a></span> A comma operator does not
+yield an lvalue.</p>
+</blockquote>
+<h2 data-number="3.21" id="constant-expressions"><span class="header-section-number">3.21</span> 6.6.1 Constant expressions<a href="#constant-expressions" class="self-link"></a></h2>
+<h3 data-number="3.21.1" id="semantics-14"><span class="header-section-number">3.21.1</span> Semantics<a href="#semantics-14" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-50" id="pnum-50" class="marginalized">4</a></span> An expression that evaluates to a
+constant is required in several contexts. The most general form appears
+in initializers for objects whose value is determined at translation
+time or program startup, such as objects with static storage duration or
+with the
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
+specifier. Additionally, for some uses the property of an expression E
+being an integer constant expression or not changes the semantics of the
+program. In particular, it determines if an array declaration
+<code class="sourceCode cpp">T A<span class="op">[</span>E<span class="op">]</span></code>
+denotes a VLA or not and thus if a seemingly benign expression
+<code class="sourceCode cpp"><span class="kw">sizeof</span><span class="op">(</span>A<span class="op">)</span></code>
+is determined at translation time or evaluated each time when it is met
+during the program execution.</p>
+<p><span class="marginalizedparent"><a href="#pnum-51" id="pnum-51" class="marginalized">5</a></span> Constant expressions do not contain
+assignment, increment, decrement, function-call, or comma operators,
+except when they are contained within a subexpression that is not
+evaluated. Additionally, such a constant expression is, or evaluates to,
+a null pointer constant (6.3.3.3) or one of the categories that are
+described in this clause:</p>
+<ul>
+<li>a compound literal constant,</li>
+<li>named constant,</li>
+<li>an integer constant expression,</li>
+<li>an arithmetic constant expression,</li>
+<li>an address constant, or</li>
+<li>an address constant for a complete object type plus or minus an
+integer constant expression.</li>
+</ul>
+<p><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">6</a></span> NOTE 2 The operand of a
+<code class="sourceCode cpp"><span class="ex">typeof</span></code>
+(6.7.3.6),
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
+<code class="sourceCode cpp">_Countof</code>, or
+<code class="sourceCode cpp"><span class="kw">alignof</span></code>
+operator is usually not evaluated (6.5.4.5).</p>
+</blockquote>
+<h2 data-number="3.22" id="storage-class-specifiers"><span class="header-section-number">3.22</span> 6.7.2 Storage-class
+specifiers<a href="#storage-class-specifiers" class="self-link"></a></h2>
+<h3 data-number="3.22.1" id="constraints-1"><span class="header-section-number">3.22.1</span> Constraints<a href="#constraints-1" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-53" id="pnum-53" class="marginalized">19</a></span> NOTE 3 The constraints for
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
+objects are intended to enforce checks for portability at translation
+time.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> minusOne <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// constraint violation</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> uint_max <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="bu">U</span><span class="op">;</span> <span class="co">// ok</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethird <span class="op">=</span> <span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">;</span> <span class="co">// possible constraint violation</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethirdtrunc <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)(</span><span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">);</span> <span class="co">// ok</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">_Decimal32</span> small <span class="op">=</span> DEC64_TRUE_MIN <span class="op">*</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// constraint violation</span></span></code></pre></div>
+<p>If a truncation of excess precision changes the value in the
+initializer of <code class="sourceCode cpp">onethird</code>, a
+constraint is violated and a diagnostic is required. In contrast to
+that, the explicit conversion in the initializer for
+<code class="sourceCode cpp">onethirdtrunc</code> ensures that the
+definition is valid. Similarly, the initializer of
+<code class="sourceCode cpp">small</code> has a quantum exponent that is
+larger than the largest possible quantum exponent for
+<code class="sourceCode cpp"><span class="dt">_Decimal32</span></code>.</p>
+<p><span class="marginalizedparent"><a href="#pnum-54" id="pnum-54" class="marginalized">20</a></span> NOTE 4 Similarly,
+implementation-defined behavior related to the
+<code class="sourceCode cpp"><span class="dt">char</span></code> type of
+the elements of the string literal
+“<code class="sourceCode cpp">\xFF</code>” can cause constraint
+violations at translation time [. . .]</p>
+</blockquote>
+<h2 data-number="3.23" id="typeof-specifiers"><span class="header-section-number">3.23</span> 6.7.3.6 Typeof specifiers<a href="#typeof-specifiers" class="self-link"></a></h2>
+<h3 data-number="3.23.1" id="semantics-15"><span class="header-section-number">3.23.1</span> Semantics<a href="#semantics-15" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">4</a></span> The typeof specifier applies the
+typeof operators to an expression (6.5.1) or a type name. If the typeof
+operators are applied to an expression, they yield the type of their
+operand.<sup>117)</sup> Otherwise, they designate the same type as the
+type name with any nested typeof specifier evaluated.<sup>118)</sup> If
+the type of the operand is a variably modified type, the operand is
+evaluated; otherwise, the operand is <span class="rm"><del>not
+evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>.</p>
+<p><span class="marginalizedparent"><a href="#pnum-56" id="pnum-56" class="marginalized">footnote117</a></span> When applied to a parameter
+declared to have array or function type, the typeof operators yield the
+adjusted (pointer) type (see 6.9.2).</p>
+<p><span class="marginalizedparent"><a href="#pnum-57" id="pnum-57" class="marginalized">footnote118</a></span> If the typeof specifier
+argument is itself a typeof specifier, the operand will be evaluated
+before evaluating the current typeof operator. This happens recursively
+until a typeof specifier is no longer the operand.</p>
+<p><span class="marginalizedparent"><a href="#pnum-58" id="pnum-58" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">10</a></span> EXAMPLE 5 Variable length arrays with
+typeof operators perform the operation at execution time rather than
+translation time.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> vla_size <span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> <span class="dt">char</span> vla_type<span class="op">[</span>n <span class="op">+</span> <span class="dv">3</span><span class="op">];</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      vla_type b<span class="op">;</span> <span class="co">// variable length array</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">sizeof</span><span class="op">(</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="kw">typeof_unqual</span><span class="op">(</span>b<span class="op">)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">);</span> <span class="co">// execution-time sizeof, translation-time typeof operation</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main <span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>vla_size<span class="op">(</span><span class="dv">10</span><span class="op">);</span> <span class="co">// vla_size returns 13</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+</blockquote>
+<h2 data-number="3.24" id="alignment-specifier"><span class="header-section-number">3.24</span> 6.7.6 Alignment specifier<a href="#alignment-specifier" class="self-link"></a></h2>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-60" id="pnum-60" class="marginalized">3</a></span> The constant expression shall be an
+integer constant expression. It shall evaluate to a valid fundamental
+alignment, or to a valid extended alignment supported by the
+implementation for an object of the storage duration (if any) being
+declared, or to zero.</p>
+</blockquote>
+<h2 data-number="3.25" id="array-declarators"><span class="header-section-number">3.25</span> 6.7.7.3 Array declarators<a href="#array-declarators" class="self-link"></a></h2>
+<h3 data-number="3.25.1" id="semantics-16"><span class="header-section-number">3.25.1</span> Semantics<a href="#semantics-16" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">5</a></span> If the array length expression is not
+an integer constant expression: if it occurs in a declaration atfunction
+prototype scope or in a type name of a generic association (as described
+above), it is treated as if it were replaced by
+<code class="sourceCode cpp"><span class="op">*</span></code>;
+otherwise, each time it is evaluated it shall have a value greater than
+zero. The size of each instance of a variable length array type does not
+change during its lifetime. Where an array length expression is part of
+the operand of the typeof or
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>
+operators and changing the value of the array length expression would
+not affect the result of the operator, it is unspecified whether or not
+the array length expression is evaluated. <span class="rm"><del>Where an
+array length expression is part of the operand with a
+<code class="sourceCode default cpp">_Countof</code> operator and
+changing the value of the array length expression would not affect the
+result of the operator, the array length expression is not evaluated.
+Where an array length expression is part of the operand of an
+<code class="sourceCode default cpp">alignof</code> operator, that
+expression is not evaluated.</del></span></p>
+</blockquote>
+<h2 data-number="3.26" id="type-definitions"><span class="header-section-number">3.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
+<h3 data-number="3.26.1" id="semantics-17"><span class="header-section-number">3.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-62" id="pnum-62" class="marginalized">3</a></span> In a declaration whose storage-class
+specifier is typedef, each declarator defines an identifier to be a
+typedef name that denotes the type specified for the identifier in the
+way described in 6.7.7. Any array length expressions associated with
+variable length array declarators and typeof operators are evaluated
+each time the declaration of the typedef name is reached in the order of
+execution. A typedef declaration does not introduce a new type, only a
+synonym for the type so specified. That is, in the following
+declarations:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> T type_ident<span class="op">;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>      type_ident D<span class="op">;</span></span></code></pre></div>
+<p><code class="sourceCode cpp">type_ident</code> is defined as a
+typedef name with the type specified by the declaration specifiers in
+<code class="sourceCode cpp">T</code> (known as <em>T</em>), and the
+identifier in <code class="sourceCode cpp">D</code> has the type
+<em>“derived-declarator-type-list T”</em> where the
+<em>derived-declarator-type-list</em> is specified by the declarators of
+<code class="sourceCode cpp">D</code>. A typedef name shares the same
+name space as other identifiers declared in ordinary declarators. If the
+identifier is redeclared in an enclosed block, the type of the inner
+declaration shall not be inferred (6.7.10).</p>
+</blockquote>
+<h2 data-number="3.27" id="statements-and-blocks"><span class="header-section-number">3.27</span> 6.8.1 Statements and blocks<a href="#statements-and-blocks" class="self-link"></a></h2>
+<h3 data-number="3.27.1" id="semantics-18"><span class="header-section-number">3.27.1</span> Semantics<a href="#semantics-18" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-63" id="pnum-63" class="marginalized">3</a></span> A <em>block</em> is either a primary
+block, a secondary block, or the block associated with a function
+definition; it allows a set of declarations and statements to be grouped
+into one syntactic unit. Whenever a block <em>B</em> appears in the
+syntax production as part of the definition of an enclosing block
+<em>A</em>, scopes of identifiers and lifetimes of objects that are
+associated with <em>B</em> do not extend to the parts of <em>A</em> that
+are outside of <em>B</em>. The initializers of objects that have
+automatic storage duration, and any array length expressions and typeof
+operators in declarations of ordinary identifiers with block scope, are
+evaluated and the values are stored in the objects (the representation
+of objects without an initializer becomes indeterminate) each time the
+declaration is reached in the order of execution, as if it were a
+statement, and within each declaration in the order that declarators
+appear.</p>
+<p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">4</a></span> A <em>full expression</em> is an
+expression that is not part of another expression, nor part of a
+declarator or abstract declarator. There is also an implicit full
+expression in which the non-constant array length expressions for a
+variably modified type are evaluated; within that full expression, the
+evaluation of different array length expressions are unsequenced with
+respect to one another. There is a sequence point between the evaluation
+of a full expression and the evaluation of the next full expression to
+be evaluated. <span class="add"><ins>A <em>subexpression</em> is an
+expression which is not a full expression.</ins></span></p>
+</blockquote>
+<h2 data-number="3.28" id="expression-and-null-statements"><span class="header-section-number">3.28</span> 6.8.4 Expression and null
+statements<a href="#expression-and-null-statements" class="self-link"></a></h2>
+<h3 data-number="3.28.1" id="semantics-19"><span class="header-section-number">3.28.1</span> Semantics<a href="#semantics-19" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">2</a></span> The attribute specifier sequence
+appertains to the expression. The expression in an expression statement
+is evaluated as a void expression for its side
+effects.<sup>156)</sup></p>
+<p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">footnote156</a></span> Such as assignments, and
+function calls which have side effects.</p>
+</blockquote>
+<h2 data-number="3.29" id="external-definitions"><span class="header-section-number">3.29</span> 6.9.1 External definitions<a href="#external-definitions" class="self-link"></a></h2>
+<h3 data-number="3.29.1" id="constraints-2"><span class="header-section-number">3.29.1</span> Constraints<a href="#constraints-2" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">4</a></span> There shall be no more than one
+external definition for each identifier declared with internal linkage
+in a translation unit. Moreover, if an identifier declared with internal
+linkage is used in an expression <span class="add"><ins>E</ins></span>
+there shall be exactly one external definition for the identifier in the
+translation unit, unless <span class="rm"><del>it</del></span> <span class="add"><ins>E</ins></span> is<span class="rm"><del>:</del></span>
+<span class="add"><ins>an unevaluated operand.</ins></span></p>
+<ul>
+<li><span class="rm"><del>part of the operand of a
+<code class="sourceCode default cpp">sizeof</code> operator which is an
+integer constant expression;</del></span></li>
+<li><span class="rm"><del>part of the operand of a
+<code class="sourceCode default cpp">_Countof</code> operator which is
+an integer constant expression;</del></span></li>
+<li><span class="rm"><del>part of the operand of an
+<code class="sourceCode default cpp">alignof</code>
+operator;</del></span></li>
+<li><span class="rm"><del>part of the controlling expression of a
+generic selection;</del></span></li>
+<li><span class="rm"><del>part of the expression in a generic
+association that is not the result expression of its generic
+selection;</del></span></li>
+<li><span class="rm"><del>or, part of the operand of any typeof operator
+whose result is not a variably modified type.</del></span></li>
+</ul>
+</blockquote>
+<h3 data-number="3.29.2" id="semantics-20"><span class="header-section-number">3.29.2</span> Semantics<a href="#semantics-20" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-68" id="pnum-68" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-69" id="pnum-69" class="marginalized">6</a></span> An <em>external definition</em> is an
+external declaration that is also a definition of a function (other than
+an inline definition) or an object. If an identifier declared with
+external linkage is used in an expression <span class="rm"><del>(other
+than as part of the operand of a typeof operator whose result is not a
+variably modified type, part of the controlling expression of a generic
+selection, part of the expression in a generic association that is not
+the result expression of its generic selection, or part of a sizeof,
+_Countof, or alignof operator that is an integer constant
+expression)</del></span> <span class="add"><ins>that is not an
+unevaluated operand</ins></span>, somewhere in the entire program there
+shall be exactly one external definition for the identifier; otherwise,
+there shall be no more than one.<sup>167)</sup></p>
+<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">footnote167</a></span> If an identifier declared
+with external linkage is not used in an expression, there need be no
+external definition for it.</p>
+</blockquote>
+<h2 data-number="3.30" id="embed-preprocessing-directive"><span class="header-section-number">3.30</span> 6.10.4.1 #embed preprocessing
+directive<a href="#embed-preprocessing-directive" class="self-link"></a></h2>
+<h3 data-number="3.30.1" id="semantics-21"><span class="header-section-number">3.30.1</span> Semantics<a href="#semantics-21" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">11</a></span> Either form of the #embed directive
+specified previously behaves as specified later in this subclause. The
+values of the integer constant expressions in the expanded sequence are
+determined by an implementation-defined mapping of the resource’s data.
+Each integer constant expression’s value is in the range from
+<code class="sourceCode cpp"><span class="dv">0</span></code> to
+(2^<em>embed element width</em>^) − 1, inclusive.<sup>177)</sup> If:</p>
+<ul>
+<li>the list of integer constant expressions is used to initialize an
+array of a type compatible with
+<code class="sourceCode cpp"><span class="dt">unsigned</span> <span class="dt">char</span></code>,
+or compatible with
+<code class="sourceCode cpp"><span class="dt">char</span></code> if
+<code class="sourceCode cpp"><span class="dt">char</span></code> cannot
+hold negative values; and,</li>
+<li>he embed element width is equal to
+<code class="sourceCode cpp">CHAR_BIT</code> (5.3.5.3.2),</li>
+</ul>
+<p>then the contents of the initialized elements of the array are as-if
+the resource’s binary data is <code class="sourceCode cpp">fread</code>
+(7.24.8.1) into the array at translation time.</p>
+<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">footnote177</a></span> For example, an embed
+element width of 8 will yield a range of values from 0 to 255,
+inclusive.</p>
+</blockquote>
+<h3 data-number="3.30.2" id="recommended-practice"><span class="header-section-number">3.30.2</span> Recommended practice<a href="#recommended-practice" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">16</a></span> Implementations should take into
+account translation-time bit and byte orders as well as execution-time
+bit and byte orders to more appropriately represent the resource’s
+binary data from the directive. This maximizes the chance that, if the
+resource referenced at translation time through the
+<code class="sourceCode cpp"><span class="pp">#</span><span class="er">embed</span></code>
+directive is the same one accessed through execution-time means, the
+data that is e.g. <code class="sourceCode cpp">fread</code> or similar
+into contiguous storage will compare bit-for-bit equal to an array of
+character type initialized from an
+<code class="sourceCode cpp"><span class="pp">#</span><span class="er">embed</span></code>
+directive’s expanded contents.</p>
+</blockquote>
+</div>
+</div>
+<script>
+const body = document.body;
+const noSyntaxHighlightingCheckbox = document.getElementById('no-syntax-highlighting-toggle');
+noSyntaxHighlightingCheckbox.checked = false;
+noSyntaxHighlightingCheckbox.addEventListener('change', () => {
+  body.dataset.syntaxHighlighting = noSyntaxHighlightingCheckbox.checked ? 'off' : 'on';
+});
+
+const hideDeletedTextCheckbox = document.getElementById('hide-deleted-text-toggle');
+hideDeletedTextCheckbox.checked = false;
+hideDeletedTextCheckbox.addEventListener('change', () => {
+  body.dataset.deletedText = hideDeletedTextCheckbox.checked ? 'hide' : 'show';
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const toc = document.querySelector('[role="doc-toc"]');
+  if (!toc) return;
+
+  const sourceList = toc.querySelector(':scope > ul');
+  const chrome = toc.querySelector(':scope > .toc-chrome');
+  if (!sourceList || !chrome) return;
+
+  if (!sourceList.id) {
+    sourceList.id = (toc.id || 'toc') + '-outline';
+  }
+
+  const expandToggle = chrome.querySelector('.toc-expand-toggle');
+  const progressBar = chrome.querySelector('.toc-progress-bar');
+  if (!expandToggle || !progressBar) return;
+
+  expandToggle.setAttribute('aria-label', 'Expand table of contents');
+  expandToggle.setAttribute('aria-controls', sourceList.id);
+
+  const entries = Array.from(toc.querySelectorAll('a[href^="#"]'))
+    .map(link => ({
+      link,
+      target: document.getElementById(
+        decodeURIComponent(link.getAttribute('href')).slice(1))
+    }))
+    .filter(e => e.target);
+  if (entries.length === 0) return;
+
+  let active = null;
+  let sidebar = false;
+  let readingLine = 1;
+  const mobileBar = document.querySelector('.toc-mobile-bar');
+  const mobileDialog = document.querySelector('.toc-dialog');
+  const mobileTrigger = document.querySelector('.toc-mobile-trigger');
+  const closeButton = document.querySelector('.toc-dialog-close');
+  const dialogNav = document.querySelector('.toc-dialog-nav');
+  let mobileLinks = [];
+  let expansionPreference = null;
+
+  const hasNestedSections = Boolean(sourceList.querySelector('li > ul'));
+  expandToggle.hidden = !hasNestedSections;
+
+  function measureLayout() {
+    sidebar = getComputedStyle(toc).position === 'fixed';
+    readingLine =
+      (parseFloat(getComputedStyle(entries[0].target).scrollMarginTop) || 0) + 1;
+  }
+
+  function setExpanded(expanded) {
+    toc.classList.toggle('toc-expanded', expanded);
+    expandToggle.textContent = expanded ? 'Collapse' : 'Expand';
+    expandToggle.setAttribute('aria-expanded', String(expanded));
+    expandToggle.setAttribute(
+      'aria-label',
+      expanded
+        ? 'Collapse table of contents'
+        : 'Expand table of contents'
+    );
+    if (active) {
+      requestAnimationFrame(() => keepActiveEntryVisible(active.link));
+    }
+  }
+
+  // Prefer the complete outline whenever it fits without adding an inner
+  // scrollbar. This naturally accounts for viewport height and wrapping.
+  function updateDefaultExpansion() {
+    if (expansionPreference !== null || !sidebar || !hasNestedSections) {
+      return;
+    }
+
+    toc.classList.add('toc-expanded');
+    const expandedFits = toc.scrollHeight <= toc.clientHeight + 2;
+    setExpanded(expandedFits);
+  }
+
+  expandToggle.addEventListener('click', () => {
+    expansionPreference = !toc.classList.contains('toc-expanded');
+    setExpanded(expansionPreference);
+  });
+
+  function syncMobileActive(scrollToActive = false) {
+    const activeHref = active?.link.getAttribute('href');
+    let mobileActive = null;
+
+    for (const link of mobileLinks) {
+      const isActive = link.getAttribute('href') === activeHref;
+      link.classList.toggle('active', isActive);
+      if (isActive) {
+        link.setAttribute('aria-current', 'location');
+        mobileActive = link;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+
+    if (scrollToActive && mobileActive) {
+      requestAnimationFrame(() => {
+        mobileActive.scrollIntoView({ block: 'center', behavior: 'auto' });
+      });
+    }
+  }
+
+  function markMobileDialogClosed() {
+    document.body.classList.remove('toc-menu-open');
+    if (mobileTrigger) mobileTrigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeMobileDialog() {
+    if (!mobileDialog?.open) return;
+    if (typeof mobileDialog.close === 'function') {
+      mobileDialog.close();
+    } else {
+      mobileDialog.removeAttribute('open');
+      markMobileDialogClosed();
+    }
+  }
+
+  if (mobileBar && mobileDialog && mobileTrigger && closeButton && dialogNav) {
+    const mobileList = sourceList.cloneNode(true);
+    mobileList.removeAttribute('id');
+    for (const element of mobileList.querySelectorAll('[id]')) {
+      element.removeAttribute('id');
+    }
+    dialogNav.appendChild(mobileList);
+    mobileLinks = Array.from(dialogNav.querySelectorAll('a[href^="#"]'));
+
+    document.body.classList.add('toc-ready');
+
+    mobileTrigger.addEventListener('click', () => {
+      syncMobileActive();
+      document.body.classList.add('toc-menu-open');
+      mobileTrigger.setAttribute('aria-expanded', 'true');
+      if (typeof mobileDialog.showModal === 'function') {
+        mobileDialog.showModal();
+      } else {
+        mobileDialog.setAttribute('open', '');
+      }
+      syncMobileActive(true);
+    });
+    closeButton.addEventListener('click', closeMobileDialog);
+    mobileDialog.addEventListener('close', markMobileDialogClosed);
+    mobileDialog.addEventListener('click', event => {
+      if (event.target === mobileDialog) closeMobileDialog();
+    });
+    dialogNav.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+
+      const target = document.getElementById(
+        decodeURIComponent(link.getAttribute('href')).slice(1));
+      if (!target) return;
+
+      event.preventDefault();
+      closeMobileDialog();
+      const href = link.getAttribute('href');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        history.pushState(null, '', href);
+        target.scrollIntoView();
+      }));
+    });
+  }
+
+  function keepActiveEntryVisible(link) {
+    if (!sidebar) return;
+
+    const tocRect = toc.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const top = tocRect.top + chrome.offsetHeight + 8;
+    const bottom = tocRect.bottom - 8;
+
+    if (linkRect.top < top) {
+      toc.scrollBy({
+        top: linkRect.top - top
+      });
+    } else if (linkRect.bottom > bottom) {
+      toc.scrollBy({
+        top: linkRect.bottom - bottom
+      });
+    }
+  }
+
+  function update() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = scrollable > 0
+      ? Math.max(0, Math.min(1, window.scrollY / scrollable))
+      : 0;
+    progressBar.style.transform = 'scaleX(' + fraction + ')';
+
+    let current = entries[0];
+    for (const e of entries) {
+      // TOC entries are in document order, so stop at the first
+      // heading below the reading line.
+      if (e.target.getBoundingClientRect().top > readingLine) break;
+      current = e;
+    }
+    if (current === active) {
+      if (active) keepActiveEntryVisible(active.link);
+      return;
+    }
+
+    if (active) {
+      active.link.classList.remove('active');
+      active.link.removeAttribute('aria-current');
+    }
+    active = current;
+    if (active) {
+      active.link.classList.add('active');
+      active.link.setAttribute('aria-current', 'location');
+
+      const stalePath = new Set(toc.querySelectorAll('li.active-path'));
+      for (let n = active.link.parentElement; n && n !== toc; n = n.parentElement) {
+        if (n.tagName === 'LI') {
+          n.classList.add('active-path');
+          stalePath.delete(n);
+        }
+      }
+      for (const li of stalePath) li.classList.remove('active-path');
+      keepActiveEntryVisible(active.link);
+      syncMobileActive();
+    }
+  }
+
+  let queued = false;
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }
+
+  let expansionQueued = false;
+  function onResize() {
+    measureLayout();
+    if (sidebar) closeMobileDialog();
+    onScroll();
+    if (expansionPreference !== null || expansionQueued) return;
+    expansionQueued = true;
+    requestAnimationFrame(() => {
+      expansionQueued = false;
+      updateDefaultExpansion();
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  // Late layout shifts (images, MathJax, mermaid) move the headings.
+  window.addEventListener('load', () => {
+    measureLayout();
+    update();
+    updateDefaultExpansion();
+  });
+  measureLayout();
+  update();
+  updateDefaultExpansion();
+});</script>
+</body>
+</html>
