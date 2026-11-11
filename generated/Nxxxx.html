@@ -1656,6 +1656,11 @@ functions and object referenced by it or its subexpressions are not
 required to have definitions, i.e. those usages are not visible for the
 linker.</p>
 <h1 data-number="3" id="proposed-wording"><span class="header-section-number">3</span> Proposed wording<a href="#proposed-wording" class="self-link"></a></h1>
+<div class="draftnote">
+<p>[ Drafting note: Until publication I’m quoting all the wording that
+talks about evaluation and program execution, so that it’s all in one
+place for us to consider. ]</p>
+</div>
 <h2 data-number="3.1" id="access-verb"><span class="header-section-number">3.1</span> 3.1 access (verb)<a href="#access-verb" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-1" id="pnum-1" class="marginalized">4</a></span> Note 3 to entry: Expressions that are
@@ -1872,17 +1877,16 @@ for its type), the behavior is undefined.</p>
 <h2 data-number="3.9" id="generic-selection"><span class="header-section-number">3.9</span> 6.5.2.1 Generic selection<a href="#generic-selection" class="self-link"></a></h2>
 <h3 data-number="3.9.1" id="semantics-2"><span class="header-section-number">3.9.1</span> Semantics<a href="#semantics-2" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand, array
-length expressions, and typeof operators contained in the type names of
-generic associations are <span class="rm"><del>not
-evaluated</del></span> <span class="add"><ins>unevaluated
-operands</ins></span>. If a generic selection has a generic association
-with a type name that is compatible with the controlling type, then the
-result expression of the generic selection is the expression in that
-generic association. Otherwise, the result expression of the generic
-selection is the expression in the default generic association. None of
-the expressions from any other generic association of the generic
-selection is evaluated.</p>
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand <span class="rm"><del>,</del></span> <span class="add"><ins>is unevaluated.
+The</ins></span> array length expressions, and typeof operators
+contained in the type names of generic associations are not evaluated.
+If a generic selection has a generic association with a type name that
+is compatible with the controlling type, then the result expression of
+the generic selection is the expression in that generic association.
+Otherwise, the result expression of the generic selection is the
+expression in the default generic association. None of the expressions
+from any other generic association of the generic selection is
+evaluated.</p>
 </blockquote>
 <h2 data-number="3.10" id="function-calls"><span class="header-section-number">3.10</span> 6.5.3.3 Function calls<a href="#function-calls" class="self-link"></a></h2>
 <h3 data-number="3.10.1" id="semantics-3"><span class="header-section-number">3.10.1</span> Semantics<a href="#semantics-3" class="self-link"></a></h3>
@@ -2158,14 +2162,21 @@ described in this clause:</p>
 <li>an address constant for a complete object type plus or minus an
 integer constant expression.</li>
 </ul>
-<p><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">6</a></span> NOTE 2 The operand of a
+<p><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">6</a></span> NOTE 2 <span class="add"><ins>The
+operand of a <code class="sourceCode default cpp">alignof</code>
+operator is not evaluated.</ins></span> The operand of a
 <code class="sourceCode cpp"><span class="ex">typeof</span></code>
 (6.7.3.6),
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
-<code class="sourceCode cpp">_Countof</code>, or
-<code class="sourceCode cpp"><span class="kw">alignof</span></code>
+<span class="add"><ins>or</ins></span>
+<code class="sourceCode cpp">_Countof</code><span class="rm"><del>, or
+<code class="sourceCode default cpp">alignof</code></del></span>
 operator is usually not evaluated (6.5.4.5).</p>
 </blockquote>
+<div class="draftnote">
+<p>[ Drafting note: Unevaluated operands are not evaluated, so the first
+sentence in paragraph 5 applies to them without any changes. ]</p>
+</div>
 <h2 data-number="3.22" id="storage-class-specifiers"><span class="header-section-number">3.22</span> 6.7.2 Storage-class
 specifiers<a href="#storage-class-specifiers" class="self-link"></a></h2>
 <h3 data-number="3.22.1" id="constraints-1"><span class="header-section-number">3.22.1</span> Constraints<a href="#constraints-1" class="self-link"></a></h3>
@@ -2241,19 +2252,19 @@ declared, or to zero.</p>
 <h3 data-number="3.25.1" id="semantics-16"><span class="header-section-number">3.25.1</span> Semantics<a href="#semantics-16" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">5</a></span> If the array length expression is not
-an integer constant expression: if it occurs in a declaration atfunction
-prototype scope or in a type name of a generic association (as described
-above), it is treated as if it were replaced by
+an integer constant expression: if it occurs in a declaration at
+function prototype scope or in a type name of a generic association (as
+described above), it is treated as if it were replaced by
 <code class="sourceCode cpp"><span class="op">*</span></code>;
 otherwise, each time it is evaluated it shall have a value greater than
 zero. The size of each instance of a variable length array type does not
-change during its lifetime. Where an array length expression is part of
-the operand of the typeof or
-<code class="sourceCode cpp"><span class="kw">sizeof</span></code>
-operators and changing the value of the array length expression would
-not affect the result of the operator, it is unspecified whether or not
-the array length expression is evaluated. <span class="rm"><del>Where an
-array length expression is part of the operand with a
+change during its lifetime. <span class="rm"><del>Where an array length
+expression is part of the operand of the typeof or
+<code class="sourceCode default cpp">sizeof</code> operators and
+changing the value of the array length expression would not affect the
+result of the operator, it is unspecified whether or not the array
+length expression is evaluated. Where an array length expression is part
+of the operand with a
 <code class="sourceCode default cpp">_Countof</code> operator and
 changing the value of the array length expression would not affect the
 result of the operator, the array length expression is not evaluated.
@@ -2261,6 +2272,9 @@ Where an array length expression is part of the operand of an
 <code class="sourceCode default cpp">alignof</code> operator, that
 expression is not evaluated.</del></span></p>
 </blockquote>
+<div class="draftnote">
+<p>[ Drafting note: add an example and a note ]</p>
+</div>
 <h2 data-number="3.26" id="type-definitions"><span class="header-section-number">3.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
 <h3 data-number="3.26.1" id="semantics-17"><span class="header-section-number">3.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
 <blockquote>

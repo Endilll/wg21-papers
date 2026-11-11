@@ -22,6 +22,10 @@ It is clarified that when an expression is not evaluated, the functions and obje
 
 # Proposed wording
 
+:::draftnote
+Until publication I'm quoting all the wording that talks about evaluation and program execution, so that it's all in one place for us to consider.
+:::
+
 ## 3.1 access (verb)
 
 > [4]{.pnum} Note 3 to entry: Expressions that are not evaluated do not access objects.
@@ -144,7 +148,7 @@ It is clarified that when an expression is not evaluated, the functions and obje
 
 ### Semantics
 
-> [3]{.pnum} The generic controlling operand, array length expressions, and typeof operators contained in the type names of generic associations are [not evaluated]{.rm} [unevaluated operands]{.add}.
+> [3]{.pnum} The generic controlling operand [,]{.rm} [is unevaluated. The]{.add} array length expressions, and typeof operators contained in the type names of generic associations are not evaluated.
 > If a generic selection has a generic association with a type name that is compatible with the controlling type, then the result expression of the generic selection is the expression in that generic association.
 > Otherwise, the result expression of the generic selection is the expression in the default generic association.
 > None of the expressions from any other generic association of the generic selection is evaluated.
@@ -295,7 +299,11 @@ It is clarified that when an expression is not evaluated, the functions and obje
 > - an address constant, or
 > - an address constant for a complete object type plus or minus an integer constant expression.
 >
-> [6]{.pnum} NOTE 2 The operand of a `typeof` (6.7.3.6), `sizeof`, `_Countof`, or `alignof` operator is usually not evaluated (6.5.4.5).
+> [6]{.pnum} NOTE 2 [The operand of a `alignof` operator is not evaluated.]{.add} The operand of a `typeof` (6.7.3.6), `sizeof`, [or]{.add} `_Countof`[, or `alignof`]{.rm} operator is usually not evaluated (6.5.4.5).
+
+::: draftnote
+Unevaluated operands are not evaluated, so the first sentence in paragraph 5 applies to them without any changes.
+:::
 
 ## 6.7.2 Storage-class specifiers
 
@@ -356,11 +364,15 @@ It is clarified that when an expression is not evaluated, the functions and obje
 
 ### Semantics
 
-> [5]{.pnum} If the array length expression is not an integer constant expression: if it occurs in a declaration atfunction prototype scope or in a type name of a generic association (as described above), it is treated as if it were replaced by `*`; otherwise, each time it is evaluated it shall have a value greater than zero.
+> [5]{.pnum} If the array length expression is not an integer constant expression: if it occurs in a declaration at function prototype scope or in a type name of a generic association (as described above), it is treated as if it were replaced by `*`; otherwise, each time it is evaluated it shall have a value greater than zero.
 > The size of each instance of a variable length array type does not change during its lifetime.
-> Where an array length expression is part of the operand of the typeof or `sizeof` operators and changing the value of the array length expression would not affect the result of the operator, it is unspecified whether or not the array length expression is evaluated.
-> [Where an array length expression is part of the operand with a `_Countof` operator and changing the value of the array length expression would not affect the result of the operator, the array length expression is not evaluated.
+> [Where an array length expression is part of the operand of the typeof or `sizeof` operators and changing the value of the array length expression would not affect the result of the operator, it is unspecified whether or not the array length expression is evaluated.
+> Where an array length expression is part of the operand with a `_Countof` operator and changing the value of the array length expression would not affect the result of the operator, the array length expression is not evaluated.
 > Where an array length expression is part of the operand of an `alignof` operator, that expression is not evaluated.]{.rm}
+
+::: draftnote
+add an example and a note
+:::
 
 ## 6.7.9 Type definitions
 
