@@ -34,7 +34,7 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 
 > [3]{.pnum} _Evaluation_ of an expression in general includes both value computations and initiation of side effects.
 > Value computation for an lvalue expression includes determining the identity of the designated object.
-> [Some expressions are _unevaluated operands_; unevaluated operands are not evaluated.]{.add}
+> [In certain contexts _unevaluated operands_ appear; unevaluated operands are not evaluated.]{.add}
 >
 > [4]{.pnum} [. . .]
 >
