@@ -1838,10 +1838,11 @@ interpretation is of a decimal integer, even if the leading digit is
 <h3 data-number="3.8.1" id="semantics-1"><span class="header-section-number">3.8.1</span> Semantics<a href="#semantics-1" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">4</a></span> The grouping of operators and operands
-is indicated by the syntax.<sup>67)</sup> <span class="add"><ins>Subexpressions of an unevaluated operand are
-unevaluated operands.</ins></span> Except as specified later, side
-effects and value computations of subexpressions are
-unsequenced.<sup>68)</sup></p>
+is indicated by the syntax.<sup>67)</sup> <span class="add"><ins>A
+subexpression <em>S</em> of an unevaluated operand is an unevaluated
+operand, unless <em>S</em> is an array length expression.</ins></span>
+Except as specified later, side effects and value computations of
+subexpressions are unsequenced.<sup>68)</sup></p>
 <p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">footnote67</a></span> The syntax specifies the
 precedence of operators in the evaluation of an expression, which is the
 same as the order of the major subclauses of this subclause, highest
@@ -2249,9 +2250,40 @@ implementation for an object of the storage duration (if any) being
 declared, or to zero.</p>
 </blockquote>
 <h2 data-number="3.25" id="array-declarators"><span class="header-section-number">3.25</span> 6.7.7.3 Array declarators<a href="#array-declarators" class="self-link"></a></h2>
-<h3 data-number="3.25.1" id="semantics-16"><span class="header-section-number">3.25.1</span> Semantics<a href="#semantics-16" class="self-link"></a></h3>
+<h3 data-number="3.25.1" id="constraints-2"><span class="header-section-number">3.25.1</span> Constraints<a href="#constraints-2" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">5</a></span> If the array length expression is not
+<p><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">1</a></span> In addition to optional type
+qualifiers and the keyword
+<code class="sourceCode cpp"><span class="kw">static</span></code>, the
+<code class="sourceCode cpp"><span class="op">[</span></code> and
+<code class="sourceCode cpp"><span class="op">]</span></code> can
+delimit an expression or
+<code class="sourceCode cpp"><span class="op">*</span></code>. If they
+delimit an expression, called the <em>array length expression</em>, the
+expression <span class="add"><ins>is a full expression that</ins></span>
+shall have an integer type. If the expression is a constant expression,
+it shall have a value greater than zero. The element type shall not be
+an incomplete or function type. The optional type qualifiers and the
+keyword static shall appear only in a declaration of a function
+parameter with an array type, and then only in the outermost array type
+derivation.</p>
+</blockquote>
+<h3 data-number="3.25.2" id="semantics-16"><span class="header-section-number">3.25.2</span> Semantics<a href="#semantics-16" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-62" id="pnum-62" class="marginalized">4</a></span> If the array length expression is not
+present, the array type is an incomplete type. If there is
+<code class="sourceCode cpp"><span class="op">*</span></code> instead of
+an array length expression, the array type is a variable length array
+type of unspecified array length, which can only be used as part of the
+nested sequence of declarators or abstract declarators for a parameter
+declaration or as part of such a sequence in a type name of a generic
+association, not including anything inside an array length expression in
+one of those declarators;<sup>133)</sup> such arrays are nonetheless
+complete types. If the array length expression is an integer constant
+expression and the element type has a known constant size, the array
+type has a known constant size; otherwise, the array type is a variable
+length array type.<sup>134)</sup></p>
+<p><span class="marginalizedparent"><a href="#pnum-63" id="pnum-63" class="marginalized">5</a></span> If the array length expression is not
 an integer constant expression: if it occurs in a declaration at
 function prototype scope or in a type name of a generic association (as
 described above), it is treated as if it were replaced by
@@ -2271,6 +2303,11 @@ result of the operator, the array length expression is not evaluated.
 Where an array length expression is part of the operand of an
 <code class="sourceCode default cpp">alignof</code> operator, that
 expression is not evaluated.</del></span></p>
+<p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">footnote133</a></span> They cannot be used in
+function declarations that are definitions (see 6.7.7.4 and 6.9.2).</p>
+<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">footnote134</a></span> Variable length arrays with
+automatic storage duration are a conditional feature that
+implementations are not required to support; see 6.10.10.4.</p>
 </blockquote>
 <div class="draftnote">
 <p>[ Drafting note: add an example and a note ]</p>
@@ -2278,7 +2315,7 @@ expression is not evaluated.</del></span></p>
 <h2 data-number="3.26" id="type-definitions"><span class="header-section-number">3.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
 <h3 data-number="3.26.1" id="semantics-17"><span class="header-section-number">3.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-62" id="pnum-62" class="marginalized">3</a></span> In a declaration whose storage-class
+<p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">3</a></span> In a declaration whose storage-class
 specifier is typedef, each declarator defines an identifier to be a
 typedef name that denotes the type specified for the identifier in the
 way described in 6.7.7. Any array length expressions associated with
@@ -2303,7 +2340,7 @@ declaration shall not be inferred (6.7.10).</p>
 <h2 data-number="3.27" id="statements-and-blocks"><span class="header-section-number">3.27</span> 6.8.1 Statements and blocks<a href="#statements-and-blocks" class="self-link"></a></h2>
 <h3 data-number="3.27.1" id="semantics-18"><span class="header-section-number">3.27.1</span> Semantics<a href="#semantics-18" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-63" id="pnum-63" class="marginalized">3</a></span> A <em>block</em> is either a primary
+<p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">3</a></span> A <em>block</em> is either a primary
 block, a secondary block, or the block associated with a function
 definition; it allows a set of declarations and statements to be grouped
 into one syntactic unit. Whenever a block <em>B</em> appears in the
@@ -2318,7 +2355,7 @@ of objects without an initializer becomes indeterminate) each time the
 declaration is reached in the order of execution, as if it were a
 statement, and within each declaration in the order that declarators
 appear.</p>
-<p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">4</a></span> A <em>full expression</em> is an
+<p><span class="marginalizedparent"><a href="#pnum-68" id="pnum-68" class="marginalized">4</a></span> A <em>full expression</em> is an
 expression that is not part of another expression, nor part of a
 declarator or abstract declarator. There is also an implicit full
 expression in which the non-constant array length expressions for a
@@ -2327,23 +2364,47 @@ evaluation of different array length expressions are unsequenced with
 respect to one another. There is a sequence point between the evaluation
 of a full expression and the evaluation of the next full expression to
 be evaluated. <span class="add"><ins>A <em>subexpression</em> is an
-expression which is not a full expression.</ins></span></p>
+expression that is not a full expression.</ins></span></p>
+<p><span class="marginalizedparent"><a href="#pnum-69" id="pnum-69" class="marginalized">5</a></span> NOTE Each of the following is a full
+expression:</p>
+<ul>
+<li>a full declarator for a variably modified type,</li>
+<li>an initializer that is not part of a compound literal,</li>
+<li>the expression in an expression statement,</li>
+<li>the controlling expression of a selection statement
+(<code class="sourceCode cpp"><span class="cf">if</span></code> or
+<code class="sourceCode cpp"><span class="cf">switch</span></code>),</li>
+<li>the controlling expression of a
+<code class="sourceCode cpp"><span class="cf">while</span></code> or
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+statement,</li>
+<li>each of the (optional) expressions of a
+<code class="sourceCode cpp"><span class="cf">for</span></code>
+statement,</li>
+<li>the (optional) expression in a
+<code class="sourceCode cpp"><span class="cf">return</span></code>
+statement.</li>
+</ul>
+<p>While a constant expression satisfies the definition of a full
+expression, evaluating it does not depend on nor produce any side
+effects, so the sequencing implications of being a full expression are
+not relevant to a constant expression.</p>
 </blockquote>
 <h2 data-number="3.28" id="expression-and-null-statements"><span class="header-section-number">3.28</span> 6.8.4 Expression and null
 statements<a href="#expression-and-null-statements" class="self-link"></a></h2>
 <h3 data-number="3.28.1" id="semantics-19"><span class="header-section-number">3.28.1</span> Semantics<a href="#semantics-19" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">2</a></span> The attribute specifier sequence
+<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">2</a></span> The attribute specifier sequence
 appertains to the expression. The expression in an expression statement
 is evaluated as a void expression for its side
 effects.<sup>156)</sup></p>
-<p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">footnote156</a></span> Such as assignments, and
+<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">footnote156</a></span> Such as assignments, and
 function calls which have side effects.</p>
 </blockquote>
 <h2 data-number="3.29" id="external-definitions"><span class="header-section-number">3.29</span> 6.9.1 External definitions<a href="#external-definitions" class="self-link"></a></h2>
-<h3 data-number="3.29.1" id="constraints-2"><span class="header-section-number">3.29.1</span> Constraints<a href="#constraints-2" class="self-link"></a></h3>
+<h3 data-number="3.29.1" id="constraints-3"><span class="header-section-number">3.29.1</span> Constraints<a href="#constraints-3" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">4</a></span> There shall be no more than one
+<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">4</a></span> There shall be no more than one
 external definition for each identifier declared with internal linkage
 in a translation unit. Moreover, if an identifier declared with internal
 linkage is used in an expression <span class="add"><ins>E</ins></span>
@@ -2371,8 +2432,8 @@ whose result is not a variably modified type.</del></span></li>
 </blockquote>
 <h3 data-number="3.29.2" id="semantics-20"><span class="header-section-number">3.29.2</span> Semantics<a href="#semantics-20" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-68" id="pnum-68" class="marginalized">5</a></span> [. . .]</p>
-<p><span class="marginalizedparent"><a href="#pnum-69" id="pnum-69" class="marginalized">6</a></span> An <em>external definition</em> is an
+<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-74" id="pnum-74" class="marginalized">6</a></span> An <em>external definition</em> is an
 external declaration that is also a definition of a function (other than
 an inline definition) or an object. If an identifier declared with
 external linkage is used in an expression <span class="rm"><del>(other
@@ -2385,7 +2446,7 @@ expression)</del></span> <span class="add"><ins>that is not an
 unevaluated operand</ins></span>, somewhere in the entire program there
 shall be exactly one external definition for the identifier; otherwise,
 there shall be no more than one.<sup>167)</sup></p>
-<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">footnote167</a></span> If an identifier declared
+<p><span class="marginalizedparent"><a href="#pnum-75" id="pnum-75" class="marginalized">footnote167</a></span> If an identifier declared
 with external linkage is not used in an expression, there need be no
 external definition for it.</p>
 </blockquote>
@@ -2393,7 +2454,7 @@ external definition for it.</p>
 directive<a href="#embed-preprocessing-directive" class="self-link"></a></h2>
 <h3 data-number="3.30.1" id="semantics-21"><span class="header-section-number">3.30.1</span> Semantics<a href="#semantics-21" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">11</a></span> Either form of the #embed directive
+<p><span class="marginalizedparent"><a href="#pnum-76" id="pnum-76" class="marginalized">11</a></span> Either form of the #embed directive
 specified previously behaves as specified later in this subclause. The
 values of the integer constant expressions in the expanded sequence are
 determined by an implementation-defined mapping of the resource’s data.
@@ -2414,13 +2475,13 @@ hold negative values; and,</li>
 <p>then the contents of the initialized elements of the array are as-if
 the resource’s binary data is <code class="sourceCode cpp">fread</code>
 (7.24.8.1) into the array at translation time.</p>
-<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">footnote177</a></span> For example, an embed
+<p><span class="marginalizedparent"><a href="#pnum-77" id="pnum-77" class="marginalized">footnote177</a></span> For example, an embed
 element width of 8 will yield a range of values from 0 to 255,
 inclusive.</p>
 </blockquote>
 <h3 data-number="3.30.2" id="recommended-practice"><span class="header-section-number">3.30.2</span> Recommended practice<a href="#recommended-practice" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">16</a></span> Implementations should take into
+<p><span class="marginalizedparent"><a href="#pnum-78" id="pnum-78" class="marginalized">16</a></span> Implementations should take into
 account translation-time bit and byte orders as well as execution-time
 bit and byte orders to more appropriately represent the resource’s
 binary data from the directive. This maximizes the chance that, if the

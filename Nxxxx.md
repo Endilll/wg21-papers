@@ -132,7 +132,7 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 ### Semantics
 
 > [4]{.pnum} The grouping of operators and operands is indicated by the syntax.^67)^
-> [Subexpressions of an unevaluated operand are unevaluated operands.]{.add}
+> [A subexpression _S_ of an unevaluated operand is an unevaluated operand, unless _S_ is an array length expression.]{.add}
 > Except as specified later, side effects and value computations of subexpressions are unsequenced.^68)^
 >
 > [footnote67]{.pnum} The syntax specifies the precedence of operators in the evaluation of an expression, which is the same as the order of the major subclauses of this subclause, highest precedence first. Thus, for example, the expressions allowed as the operands of the binary `+` operator (6.5.7) are those expressions defined in 6.5.2 through 6.5.7. The exceptions are cast expressions (6.5.5) as operands of unary operators (6.5.4), and an operand contained between any of the following pairs of operators: grouping parentheses `()` (6.5.2), generic selection parentheses `()` (6.5.2.1), subscripting brackets `[]` (6.5.3.2), function-call parentheses `()` (6.5.3.3), and the conditional operator `?:` (6.5.16).
@@ -362,13 +362,29 @@ Unevaluated operands are not evaluated, so the first sentence in paragraph 5 app
 
 ## 6.7.7.3 Array declarators
 
+### Constraints
+
+> [1]{.pnum} In addition to optional type qualifiers and the keyword `static`, the `[` and `]` can delimit an expression or `*`.
+> If they delimit an expression, called the _array length expression_, the expression [is a full expression that]{.add} shall have an integer type.
+> If the expression is a constant expression, it shall have a value greater than zero.
+> The element type shall not be an incomplete or function type.
+> The optional type qualifiers and the keyword static shall appear only in a declaration of a function parameter with an array type, and then only in the outermost array type derivation.
+
 ### Semantics
 
+> [4]{.pnum} If the array length expression is not present, the array type is an incomplete type.
+> If there is `*` instead of an array length expression, the array type is a variable length array type of unspecified array length, which can only be used as part of the nested sequence of declarators or abstract declarators for a parameter declaration or as part of such a sequence in a type name of a generic association, not including anything inside an array length expression in one of those declarators;^133)^ such arrays are nonetheless complete types.
+> If the array length expression is an integer constant expression and the element type has a known constant size, the array type has a known constant size; otherwise, the array type is a variable length array type.^134)^
+>
 > [5]{.pnum} If the array length expression is not an integer constant expression: if it occurs in a declaration at function prototype scope or in a type name of a generic association (as described above), it is treated as if it were replaced by `*`; otherwise, each time it is evaluated it shall have a value greater than zero.
 > The size of each instance of a variable length array type does not change during its lifetime.
 > [Where an array length expression is part of the operand of the typeof or `sizeof` operators and changing the value of the array length expression would not affect the result of the operator, it is unspecified whether or not the array length expression is evaluated.
 > Where an array length expression is part of the operand with a `_Countof` operator and changing the value of the array length expression would not affect the result of the operator, the array length expression is not evaluated.
 > Where an array length expression is part of the operand of an `alignof` operator, that expression is not evaluated.]{.rm}
+>
+> [footnote133]{.pnum} They cannot be used in function declarations that are definitions (see 6.7.7.4 and 6.9.2).
+>
+> [footnote134]{.pnum} Variable length arrays with automatic storage duration are a conditional feature that implementations are not required to support; see 6.10.10.4.
 
 ::: draftnote
 add an example and a note
@@ -400,7 +416,19 @@ add an example and a note
 > [4]{.pnum} A _full expression_ is an expression that is not part of another expression, nor part of a declarator or abstract declarator.
 > There is also an implicit full expression in which the non-constant array length expressions for a variably modified type are evaluated; within that full expression, the evaluation of different array length expressions are unsequenced with respect to one another.
 > There is a sequence point between the evaluation of a full expression and the evaluation of the next full expression to be evaluated.
-> [A _subexpression_ is an expression which is not a full expression.]{.add}
+> [A _subexpression_ is an expression that is not a full expression.]{.add}
+>
+> [5]{.pnum} NOTE Each of the following is a full expression:
+>
+> - a full declarator for a variably modified type,
+> - an initializer that is not part of a compound literal,
+> - the expression in an expression statement,
+> - the controlling expression of a selection statement (`if` or `switch`),
+> - the controlling expression of a `while` or `do` statement,
+> - each of the (optional) expressions of a `for` statement,
+> - the (optional) expression in a `return` statement.
+>
+> While a constant expression satisfies the definition of a full expression, evaluating it does not depend on nor produce any side effects, so the sequencing implications of being a full expression are not relevant to a constant expression.
 
 ## 6.8.4 Expression and null statements
 
