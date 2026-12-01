@@ -365,7 +365,7 @@ Unevaluated operands are not evaluated, so the first sentence in paragraph 5 app
 ### Constraints
 
 > [1]{.pnum} In addition to optional type qualifiers and the keyword `static`, the `[` and `]` can delimit an expression or `*`.
-> If they delimit an expression, called the _array length expression_, the expression [is a full expression that]{.add} shall have an integer type.
+> If they delimit an expression, called the _array length expression_, the expression shall have an integer type.
 > If the expression is a constant expression, it shall have a value greater than zero.
 > The element type shall not be an incomplete or function type.
 > The optional type qualifiers and the keyword static shall appear only in a declaration of a function parameter with an array type, and then only in the outermost array type derivation.
