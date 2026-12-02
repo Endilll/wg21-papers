@@ -30,15 +30,17 @@ int main() {
 }
 ```
 
-Clang, GCC, and SDCC compile and link this program without issuing diagnostics, while TCC issues a diagnostic that `i` is not defined. We believe the status quo is that this program has undefined behavior, because it violates constraint in N3998 6.9.1 paragraph 4, while N3909 will make this example well-formed.
+Clang, GCC, and SDCC compile and link this program without issuing diagnostics, while TCC issues a diagnostic that `i` is not defined. We believe the status quo is that this program has undefined behavior, because it violates N3998 6.9.1 paragraph 6, while N3909 will make this example well-formed.
 
-Clang and GCC would also reject this program if `-fno-builtin` is passed. For reference, C++ considers this program "ill-formed; no diagnostics required" per [N5054 [basic.def.odr] paragraph 12](https://eel.is/c++draft/basic.def.odr#12.sentence-1).
+Clang and GCC would also reject this program if `-fno-builtin` is passed. For reference, C++ considers this program "ill-formed; no diagnostics required" per [N5054 [basic.def.odr] paragraph 12](https://eel.is/c++draft/basic.def.odr#12.sentence-1), which is what C considers the undefined behavior.
 
 # Why "unevaluated operand"?
 
 This paper chose the term "unevaluted operand" over other alternatives, because it's the term that the existing implementations use to refer to the likes of the operand of `sizeof`. We were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We also inspected the source code of TCC, but we didn't find any terms used to describe the operand of `sizeof`. We believe the C Standard should use the existing term to avoid an unnecessary confusion for implementers.
 
-We understand that terms "not evaluated" and "unevaluated" might be seen synonymous, and they are, aside from the fact that unevaluated operands do not cause definitions to be need by the linker.
+We understand that terms "not evaluated" and "unevaluated" might be seen synonymous, and they do mean the same thing, aside from the fact that unevaluated operands do not cause definitions to be need by the linker.
+
+We need two separate terms of art in the specification because the Standard needs to distinguish between when a symbol is needed for linking or not. We intentionally selected the terms "not evaluated" and "unevaluated" because they are synonyms and terms of art already used in the C standard, by multiple C implementations, and by the C++ standard. "Not evaluated" has the English prose meaning; "unevaluated" means "not evaluated and additionally not needed by the linker".
 
 # Approach
 
@@ -177,10 +179,14 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 
 ### Semantics
 
-> [3]{.pnum} The generic controlling operand[,]{.rm} [and]{.add} array length expressions[, and typeof operators]{.rm} contained in the type names of generic associations are [not evaluated]{.rm} [unevaluated operands]{.add}.
+> [3]{.pnum} The generic controlling operand [, array length expressions, and typeof operators contained in the type names of generic associations are not evaluated]{.rm} [is an unevaluated operand]{.add}.
 > If a generic selection has a generic association with a type name that is compatible with the controlling type, then the result expression of the generic selection is the expression in that generic association.
 > Otherwise, the result expression of the generic selection is the expression in the default generic association.
 > None of the expressions from any other generic association of the generic selection is evaluated.
+
+::: draftnote
+The operand of typeof operator is specified as an unevaluated operand. Constant array length expressions need to be evaluated in order to determine the compatibility of array types, and non-constant array length expression are replaced with `*` per N3348, so the specification of `_Generic` needs not to be concerned with it.
+:::
 
 ## 6.5.3.3 Function calls
 
@@ -458,6 +464,17 @@ add an example and a note
 > - the (optional) expression in a `return` statement.
 >
 > While a constant expression satisfies the definition of a full expression, evaluating it does not depend on nor produce any side effects, so the sequencing implications of being a full expression are not relevant to a constant expression.
+>
+> ::: add
+> [5a]{.pnum} EXAMPLE
+>
+> ```c
+>       constexpr int i = 12;
+>       sizeof(int[i]);
+> ```
+>
+> The `i` in `int[i]` is a subexpression of the `sizeof` expression, because `int[i]` is an abstract declarator, which means `i` is not a full expression. Therefore, `i` is evaluated, even though the operand of `sizeof` is not evaluated (6.5.4.5).
+> :::
 
 ## 6.8.4 Expression and null statements
 

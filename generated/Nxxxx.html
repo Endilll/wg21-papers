@@ -1676,13 +1676,14 @@ evaluation capabilities (<a href="https://godbolt.org/z/Yd44vz91n">Compiler Expl
 diagnostics, while TCC issues a diagnostic that
 <code class="sourceCode cpp">i</code> is not defined. We believe the
 status quo is that this program has undefined behavior, because it
-violates constraint in N3998 6.9.1 paragraph 4, while N3909 will make
-this example well-formed.</p>
+violates N3998 6.9.1 paragraph 6, while N3909 will make this example
+well-formed.</p>
 <p>Clang and GCC would also reject this program if
 <code class="sourceCode cpp"><span class="op">-</span>fno<span class="op">-</span>builtin</code>
 is passed. For reference, C++ considers this program “ill-formed; no
 diagnostics required” per <a href="https://eel.is/c++draft/basic.def.odr#12.sentence-1">N5054
-[basic.def.odr] paragraph 12</a>.</p>
+[basic.def.odr] paragraph 12</a>, which is what C considers the
+undefined behavior.</p>
 <h1 data-number="3" id="why-unevaluated-operand"><span class="header-section-number">3</span> Why “unevaluated operand”?<a href="#why-unevaluated-operand" class="self-link"></a></h1>
 <p>This paper chose the term “unevaluted operand” over other
 alternatives, because it’s the term that the existing implementations
@@ -1695,8 +1696,16 @@ to describe the operand of
 believe the C Standard should use the existing term to avoid an
 unnecessary confusion for implementers.</p>
 <p>We understand that terms “not evaluated” and “unevaluated” might be
-seen synonymous, and they are, aside from the fact that unevaluated
-operands do not cause definitions to be need by the linker.</p>
+seen synonymous, and they do mean the same thing, aside from the fact
+that unevaluated operands do not cause definitions to be need by the
+linker.</p>
+<p>We need two separate terms of art in the specification because the
+Standard needs to distinguish between when a symbol is needed for
+linking or not. We intentionally selected the terms “not evaluated” and
+“unevaluated” because they are synonyms and terms of art already used in
+the C standard, by multiple C implementations, and by the C++ standard.
+“Not evaluated” has the English prose meaning; “unevaluated” means “not
+evaluated and additionally not needed by the linker”.</p>
 <h1 data-number="4" id="approach"><span class="header-section-number">4</span> Approach<a href="#approach" class="self-link"></a></h1>
 <ul>
 <li>Subexpressions are defined as expressions which are not full
@@ -1940,17 +1949,26 @@ for its type), the behavior is undefined.</p>
 <h2 data-number="5.9" id="generic-selection"><span class="header-section-number">5.9</span> 6.5.2.1 Generic selection<a href="#generic-selection" class="self-link"></a></h2>
 <h3 data-number="5.9.1" id="semantics-2"><span class="header-section-number">5.9.1</span> Semantics<a href="#semantics-2" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand<span class="rm"><del>,</del></span> <span class="add"><ins>and</ins></span>
-array length expressions<span class="rm"><del>, and typeof
-operators</del></span> contained in the type names of generic
-associations are <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>unevaluated operands</ins></span>. If a generic
-selection has a generic association with a type name that is compatible
-with the controlling type, then the result expression of the generic
-selection is the expression in that generic association. Otherwise, the
-result expression of the generic selection is the expression in the
-default generic association. None of the expressions from any other
-generic association of the generic selection is evaluated.</p>
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand <span class="rm"><del>, array length expressions, and typeof operators
+contained in the type names of generic associations are not
+evaluated</del></span> <span class="add"><ins>is an unevaluated
+operand</ins></span>. If a generic selection has a generic association
+with a type name that is compatible with the controlling type, then the
+result expression of the generic selection is the expression in that
+generic association. Otherwise, the result expression of the generic
+selection is the expression in the default generic association. None of
+the expressions from any other generic association of the generic
+selection is evaluated.</p>
 </blockquote>
+<div class="draftnote">
+<p>[ Drafting note: The operand of typeof operator is specified as an
+unevaluated operand. Constant array length expressions need to be
+evaluated in order to determine the compatibility of array types, and
+non-constant array length expression are replaced with
+<code class="sourceCode default cpp">*</code> per N3348, so the
+specification of <code class="sourceCode default cpp">_Generic</code>
+needs not to be concerned with it. ]</p>
+</div>
 <h2 data-number="5.10" id="function-calls"><span class="header-section-number">5.10</span> 6.5.3.3 Function calls<a href="#function-calls" class="self-link"></a></h2>
 <h3 data-number="5.10.1" id="semantics-3"><span class="header-section-number">5.10.1</span> Semantics<a href="#semantics-3" class="self-link"></a></h3>
 <blockquote>
@@ -2450,22 +2468,37 @@ statement.</li>
 expression, evaluating it does not depend on nor produce any side
 effects, so the sequencing implications of being a full expression are
 not relevant to a constant expression.</p>
+<div class="add">
+<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">5a</a></span> EXAMPLE</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode default c"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>      constexpr int i = 12;</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>      sizeof(int[i]);</span></code></pre></div>
+<p>The <code class="sourceCode default cpp">i</code> in
+<code class="sourceCode default cpp">int[i]</code> is a subexpression of
+the <code class="sourceCode default cpp">sizeof</code> expression,
+because <code class="sourceCode default cpp">int[i]</code> is an
+abstract declarator, which means
+<code class="sourceCode default cpp">i</code> is not a full expression.
+Therefore, <code class="sourceCode default cpp">i</code> is evaluated,
+even though the operand of
+<code class="sourceCode default cpp">sizeof</code> is not evaluated
+(6.5.4.5).</p>
+</div>
 </blockquote>
 <h2 data-number="5.28" id="expression-and-null-statements"><span class="header-section-number">5.28</span> 6.8.4 Expression and null
 statements<a href="#expression-and-null-statements" class="self-link"></a></h2>
 <h3 data-number="5.28.1" id="semantics-19"><span class="header-section-number">5.28.1</span> Semantics<a href="#semantics-19" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">2</a></span> The attribute specifier sequence
+<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">2</a></span> The attribute specifier sequence
 appertains to the expression. The expression in an expression statement
 is evaluated as a void expression for its side
 effects.<sup>156)</sup></p>
-<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">footnote156</a></span> Such as assignments, and
+<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">footnote156</a></span> Such as assignments, and
 function calls which have side effects.</p>
 </blockquote>
 <h2 data-number="5.29" id="external-definitions"><span class="header-section-number">5.29</span> 6.9.1 External definitions<a href="#external-definitions" class="self-link"></a></h2>
 <h3 data-number="5.29.1" id="constraints-3"><span class="header-section-number">5.29.1</span> Constraints<a href="#constraints-3" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">4</a></span> There shall be no more than one
+<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">4</a></span> There shall be no more than one
 external definition for each identifier declared with internal linkage
 in a translation unit. Moreover, if an identifier declared with internal
 linkage is used in an expression <span class="add"><ins>E</ins></span>
@@ -2493,8 +2526,8 @@ whose result is not a variably modified type.</del></span></li>
 </blockquote>
 <h3 data-number="5.29.2" id="semantics-20"><span class="header-section-number">5.29.2</span> Semantics<a href="#semantics-20" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">5</a></span> [. . .]</p>
-<p><span class="marginalizedparent"><a href="#pnum-74" id="pnum-74" class="marginalized">6</a></span> An <em>external definition</em> is an
+<p><span class="marginalizedparent"><a href="#pnum-74" id="pnum-74" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-75" id="pnum-75" class="marginalized">6</a></span> An <em>external definition</em> is an
 external declaration that is also a definition of a function (other than
 an inline definition) or an object. If an identifier declared with
 external linkage is used in an expression <span class="rm"><del>(other
@@ -2507,7 +2540,7 @@ expression)</del></span> <span class="add"><ins>that is not an
 unevaluated operand</ins></span>, somewhere in the entire program there
 shall be exactly one external definition for the identifier; otherwise,
 there shall be no more than one.<sup>167)</sup></p>
-<p><span class="marginalizedparent"><a href="#pnum-75" id="pnum-75" class="marginalized">footnote167</a></span> If an identifier declared
+<p><span class="marginalizedparent"><a href="#pnum-76" id="pnum-76" class="marginalized">footnote167</a></span> If an identifier declared
 with external linkage is not used in an expression, there need be no
 external definition for it.</p>
 </blockquote>
@@ -2515,7 +2548,7 @@ external definition for it.</p>
 directive<a href="#embed-preprocessing-directive" class="self-link"></a></h2>
 <h3 data-number="5.30.1" id="semantics-21"><span class="header-section-number">5.30.1</span> Semantics<a href="#semantics-21" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-76" id="pnum-76" class="marginalized">11</a></span> Either form of the #embed directive
+<p><span class="marginalizedparent"><a href="#pnum-77" id="pnum-77" class="marginalized">11</a></span> Either form of the #embed directive
 specified previously behaves as specified later in this subclause. The
 values of the integer constant expressions in the expanded sequence are
 determined by an implementation-defined mapping of the resource’s data.
@@ -2536,13 +2569,13 @@ hold negative values; and,</li>
 <p>then the contents of the initialized elements of the array are as-if
 the resource’s binary data is <code class="sourceCode cpp">fread</code>
 (7.24.8.1) into the array at translation time.</p>
-<p><span class="marginalizedparent"><a href="#pnum-77" id="pnum-77" class="marginalized">footnote177</a></span> For example, an embed
+<p><span class="marginalizedparent"><a href="#pnum-78" id="pnum-78" class="marginalized">footnote177</a></span> For example, an embed
 element width of 8 will yield a range of values from 0 to 255,
 inclusive.</p>
 </blockquote>
 <h3 data-number="5.30.2" id="recommended-practice"><span class="header-section-number">5.30.2</span> Recommended practice<a href="#recommended-practice" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-78" id="pnum-78" class="marginalized">16</a></span> Implementations should take into
+<p><span class="marginalizedparent"><a href="#pnum-79" id="pnum-79" class="marginalized">16</a></span> Implementations should take into
 account translation-time bit and byte orders as well as execution-time
 bit and byte orders to more appropriately represent the resource’s
 binary data from the directive. This maximizes the chance that, if the
@@ -2559,18 +2592,18 @@ directive’s expanded contents.</p>
 <code class="sourceCode cpp">va_start</code> macro<a href="#the-va_start-macro" class="self-link"></a></h2>
 <h3 data-number="5.31.1" id="description"><span class="header-section-number">5.31.1</span> Description<a href="#description" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-79" id="pnum-79" class="marginalized">4</a></span> Only the first argument passed to
+<p><span class="marginalizedparent"><a href="#pnum-80" id="pnum-80" class="marginalized">4</a></span> Only the first argument passed to
 <code class="sourceCode cpp">va_start</code> is evaluated. If any
 additional arguments expand to include unbalanced parentheses, or a
 preprocessing token that does not convert to a token, the behavior is
 undefined.</p>
-<p><span class="marginalizedparent"><a href="#pnum-80" id="pnum-80" class="marginalized">5</a></span> NOTE The macro allows additional
+<p><span class="marginalizedparent"><a href="#pnum-81" id="pnum-81" class="marginalized">5</a></span> NOTE The macro allows additional
 arguments to be passed for <code class="sourceCode cpp">va_start</code>
 for compatibility with older versions of the library only.</p>
 </blockquote>
 <h3 data-number="5.31.2" id="recommended-practice-1"><span class="header-section-number">5.31.2</span> Recommended practice<a href="#recommended-practice-1" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-81" id="pnum-81" class="marginalized">7</a></span> Additional arguments beyond the first
+<p><span class="marginalizedparent"><a href="#pnum-82" id="pnum-82" class="marginalized">7</a></span> Additional arguments beyond the first
 given to the <code class="sourceCode cpp">va_start</code> macro may be
 expanded and used in unspecified contexts where they are <span class="rm"><del>unevaluated</del></span> <span class="add"><ins>not
 evaluated</ins></span>. For example, an implementation diagnoses
