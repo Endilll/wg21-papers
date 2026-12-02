@@ -1,7 +1,7 @@
 ---
 title: "Unevaluated operands"
 document: Nxxxx
-date: 2026-11-09
+date: 2026-12-02
 audience: WG14
 author:
   - name: Vlad Serebrennikov
@@ -14,11 +14,40 @@ toc-depth: 2
 
 # Abstract
 
-[N3909](https://open-std.org/JTC1/SC22/WG14/www/docs/n3909.htm) "Discarded VI" introduces a notion of "discarded". We think that it is confusing given the long-existing notion of discarded expression in C++, and not necessary to achieve the normative wording effect. This paper proposes an alternative wording for that paper.
+[N3909](https://open-std.org/JTC1/SC22/WG14/www/docs/n3909.htm) "Discarded VI" introduces a notion of "discarded". We believe that one of the aspects of it is harmul to portability of programs. Additionally, we find the term "discarded" confusing given its usage in the C Standard itself, and unnecessarily conflicting with the pre-existing term "unevaluated operand" that C++ introduced decades ago, and open-source implementations of C picked for their internal needs.
+
+# Operands of logical operators have to have definitions
+
+One of the changes N3909 proposes is to "discard" (make an unevaluated operand) the second operand of the logical AND and OR operators if the first operand is an integral constant expression equal to 0. This hurts portability of programs, because correctness of a program will depend on a quality-of-implementation matter of constant evaluation capabilities ([Compiler Explorer](https://godbolt.org/z/Yd44vz91n)):
+
+```c
+#include <string.h>
+
+extern int i; // definition of 'i' is never provided
+
+int main() {
+  return strlen("") && i;
+}
+```
+
+Clang, GCC, and SDCC compile and link this program without issuing diagnostics, while TCC issues a diagnostic that `i` is not defined. We believe the status quo is that this program has undefined behavior, because it violates constraint in N3998 6.9.1 paragraph 4, while N3909 will make this example well-formed.
+
+Clang and GCC would also reject this program if `-fno-builtin` is passed. For reference, C++ considers this program "ill-formed; no diagnostics required" per [N5054 [basic.def.odr] paragraph 12](https://eel.is/c++draft/basic.def.odr#12.sentence-1).
+
+# Why "unevaluated operand"?
+
+This paper chose the term "unevaluted operand" over other alternatives, because it's the term that the existing implementations use to refer to the likes of the operand of `sizeof`. We were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We also inspected the source code of TCC, but we didn't find any terms used to describe the operand of `sizeof`. We believe the C Standard should use the existing term to avoid an unnecessary confusion for implementers.
+
+We understand that terms "not evaluated" and "unevaluated" might be seen synonymous, and they are, aside from the fact that unevaluated operands do not cause definitions to be need by the linker.
 
 # Approach
 
-It is clarified that when an expression is not evaluated, the functions and object referenced by it or its subexpressions are not required to have definitions, i.e. those usages are not visible for the linker.
+- Subexpressions are defined as expressions which are not full expressions.
+- A term "unevaluated operand" is introduced.
+- Unevaluated operands and their subexpressions are not evaluated.
+- Unevaluated operands and their subexpressions do not cause definitions to be needed (e.g. for linkage purposes).
+- Certain operands of `sizeof`, `alignof`, `_Countof`, `typeof`, `_Generic` are specified to be unevaluated in their respective subclauses; two enumerations of them in 6.9.1 "External definitions" are removed.
+- In contrast to N3909, operands of the logical AND and OR are _not_ unevaluated.
 
 # Proposed wording
 
@@ -34,7 +63,7 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 
 > [3]{.pnum} _Evaluation_ of an expression in general includes both value computations and initiation of side effects.
 > Value computation for an lvalue expression includes determining the identity of the designated object.
-> [In some contexts, _unevaluated operands_ appear; unevaluated operands are not evaluated.]{.add}
+> [In some contexts, _unevaluated operands_ appear (6.5.2.1, 6.5.4.5, 6.7.3.6); unevaluated operands are not evaluated.]{.add}
 >
 > [4]{.pnum} [. . .]
 >
@@ -148,7 +177,7 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 
 ### Semantics
 
-> [3]{.pnum} The generic controlling operand [,]{.rm} [is unevaluated. The]{.add} array length expressions, and typeof operators contained in the type names of generic associations are not evaluated.
+> [3]{.pnum} The generic controlling operand[,]{.rm} [and]{.add} array length expressions[, and typeof operators]{.rm} contained in the type names of generic associations are [not evaluated]{.rm} [unevaluated operands]{.add}.
 > If a generic selection has a generic association with a type name that is compatible with the controlling type, then the result expression of the generic selection is the expression in that generic association.
 > Otherwise, the result expression of the generic selection is the expression in the default generic association.
 > None of the expressions from any other generic association of the generic selection is evaluated.
@@ -482,3 +511,39 @@ add an example and a note
 
 > [16]{.pnum} Implementations should take into account translation-time bit and byte orders as well as execution-time bit and byte orders to more appropriately represent the resource’s binary data from the directive.
 > This maximizes the chance that, if the resource referenced at translation time through the `#embed` directive is the same one accessed through execution-time means, the data that is e.g. `fread` or similar into contiguous storage will compare bit-for-bit equal to an array of character type initialized from an `#embed` directive’s expanded contents.
+
+## 7.16.2.5 The `va_start` macro
+
+### Description
+
+> [4]{.pnum} Only the first argument passed to `va_start` is evaluated.
+> If any additional arguments expand to include unbalanced parentheses, or a preprocessing token that does not convert to a token, the behavior is undefined.
+>
+> [5]{.pnum} NOTE The macro allows additional arguments to be passed for `va_start` for compatibility with older versions of the library only.
+
+### Recommended practice
+
+> [7]{.pnum} Additional arguments beyond the first given to the `va_start` macro may be expanded and used in unspecified contexts where they are [unevaluated]{.rm} [not evaluated]{.add}.
+> For example, an implementation diagnoses potentially erroneous input for an invocation of `va_start` such as:
+>
+> ```c
+>       #include <stdarg.h>
+>       void miaou (...) {
+>             va_list vl;
+>             va_start(vl, 1, 3.0, "12", xd); // diagnostic encouraged
+>             /* ... */
+>             va_end(vl);
+>       }
+> ```
+>
+> Simultaneously, `va_start` usage consistent with older revisions of this document should not produce a diagnostic:
+>
+> ```c
+>       #include <stdarg.h>
+>       void neigh (int last_arg, ...) {
+>             va_list vl;
+>             va_start(vl, last_arg); // no diagnostic
+>             /* ... */
+>             va_end(vl);
+>       }
+> ```

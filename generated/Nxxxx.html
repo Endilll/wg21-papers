@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-11-09" />
+  <meta name="dcterms.date" content="2026-12-02" />
   <title>Unevaluated operands</title>
   <style>
 
@@ -1552,11 +1552,11 @@ operands</h2>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-11-09</td>
+    <td>2026-12-02</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
-    <td>Programming Language C++</td>
+    <td>Programming Language C</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Audience:</td>
@@ -1584,96 +1584,158 @@ operands</h2>
 </div>
 <ul>
 <li><a href="#abstract" id="toc-abstract"><span class="toc-section-number">1</span> Abstract</a></li>
-<li><a href="#approach" id="toc-approach"><span class="toc-section-number">2</span> Approach</a></li>
-<li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">3</span> Proposed wording</a>
+<li><a href="#operands-of-logical-operators-have-to-have-definitions" id="toc-operands-of-logical-operators-have-to-have-definitions"><span class="toc-section-number">2</span> Operands of logical operators have
+to have definitions</a></li>
+<li><a href="#why-unevaluated-operand" id="toc-why-unevaluated-operand"><span class="toc-section-number">3</span> Why “unevaluated operand”?</a></li>
+<li><a href="#approach" id="toc-approach"><span class="toc-section-number">4</span> Approach</a></li>
+<li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">5</span> Proposed wording</a>
 <ul>
-<li><a href="#access-verb" id="toc-access-verb"><span class="toc-section-number">3.1</span> 3.1 access (verb)</a></li>
-<li><a href="#program-semantics" id="toc-program-semantics"><span class="toc-section-number">3.2</span> 5.2.2.4 Program semantics</a></li>
-<li><a href="#characteristics-of-floating-types-float.h" id="toc-characteristics-of-floating-types-float.h"><span class="toc-section-number">3.3</span> 5.3.5.3.3 Characteristics of
+<li><a href="#access-verb" id="toc-access-verb"><span class="toc-section-number">5.1</span> 3.1 access (verb)</a></li>
+<li><a href="#program-semantics" id="toc-program-semantics"><span class="toc-section-number">5.2</span> 5.2.2.4 Program semantics</a></li>
+<li><a href="#characteristics-of-floating-types-float.h" id="toc-characteristics-of-floating-types-float.h"><span class="toc-section-number">5.3</span> 5.3.5.3.3 Characteristics of
 floating types
 <code class="sourceCode cpp"><span class="op">&lt;</span><span class="dt">float</span><span class="op">.</span>h<span class="op">&gt;</span></code></a></li>
-<li><a href="#storage-durations-of-objects" id="toc-storage-durations-of-objects"><span class="toc-section-number">3.4</span> 6.2.4 Storage durations of
+<li><a href="#storage-durations-of-objects" id="toc-storage-durations-of-objects"><span class="toc-section-number">5.4</span> 6.2.4 Storage durations of
 objects</a></li>
-<li><a href="#lvalues-arrays-and-function-designators" id="toc-lvalues-arrays-and-function-designators"><span class="toc-section-number">3.5</span> 6.3.3.1 Lvalues, arrays, and
+<li><a href="#lvalues-arrays-and-function-designators" id="toc-lvalues-arrays-and-function-designators"><span class="toc-section-number">5.5</span> 6.3.3.1 Lvalues, arrays, and
 function designators</a></li>
-<li><a href="#void" id="toc-void"><span class="toc-section-number">3.6</span> 6.3.3.2 void</a></li>
-<li><a href="#preprocessing-numbers" id="toc-preprocessing-numbers"><span class="toc-section-number">3.7</span> 6.4.9 Preprocessing
+<li><a href="#void" id="toc-void"><span class="toc-section-number">5.6</span> 6.3.3.2 void</a></li>
+<li><a href="#preprocessing-numbers" id="toc-preprocessing-numbers"><span class="toc-section-number">5.7</span> 6.4.9 Preprocessing
 numbers</a></li>
-<li><a href="#expressions" id="toc-expressions"><span class="toc-section-number">3.8</span> 6.5.1 Expressions</a></li>
-<li><a href="#generic-selection" id="toc-generic-selection"><span class="toc-section-number">3.9</span> 6.5.2.1 Generic selection</a></li>
-<li><a href="#function-calls" id="toc-function-calls"><span class="toc-section-number">3.10</span> 6.5.3.3 Function calls</a></li>
-<li><a href="#compound-literals" id="toc-compound-literals"><span class="toc-section-number">3.11</span> 6.5.3.6 Compound
+<li><a href="#expressions" id="toc-expressions"><span class="toc-section-number">5.8</span> 6.5.1 Expressions</a></li>
+<li><a href="#generic-selection" id="toc-generic-selection"><span class="toc-section-number">5.9</span> 6.5.2.1 Generic selection</a></li>
+<li><a href="#function-calls" id="toc-function-calls"><span class="toc-section-number">5.10</span> 6.5.3.3 Function calls</a></li>
+<li><a href="#compound-literals" id="toc-compound-literals"><span class="toc-section-number">5.11</span> 6.5.3.6 Compound
 literals</a></li>
-<li><a href="#address-and-indirection-operators" id="toc-address-and-indirection-operators"><span class="toc-section-number">3.12</span> 6.5.4.3 Address and indirection
+<li><a href="#address-and-indirection-operators" id="toc-address-and-indirection-operators"><span class="toc-section-number">5.12</span> 6.5.4.3 Address and indirection
 operators</a></li>
-<li><a href="#the-sizeof-_countof-and-alignof-operators" id="toc-the-sizeof-_countof-and-alignof-operators"><span class="toc-section-number">3.13</span> 6.5.4.5 The
+<li><a href="#the-sizeof-_countof-and-alignof-operators" id="toc-the-sizeof-_countof-and-alignof-operators"><span class="toc-section-number">5.13</span> 6.5.4.5 The
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
 <code class="sourceCode cpp">_Countof</code>, and
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>
 operators</a></li>
-<li><a href="#cast-operators" id="toc-cast-operators"><span class="toc-section-number">3.14</span> 6.5.5 Cast operators</a></li>
-<li><a href="#additive-operators" id="toc-additive-operators"><span class="toc-section-number">3.15</span> 6.5.7 Additive operators</a></li>
-<li><a href="#logical-and-operator" id="toc-logical-and-operator"><span class="toc-section-number">3.16</span> 6.5.14 Logical AND
+<li><a href="#cast-operators" id="toc-cast-operators"><span class="toc-section-number">5.14</span> 6.5.5 Cast operators</a></li>
+<li><a href="#additive-operators" id="toc-additive-operators"><span class="toc-section-number">5.15</span> 6.5.7 Additive operators</a></li>
+<li><a href="#logical-and-operator" id="toc-logical-and-operator"><span class="toc-section-number">5.16</span> 6.5.14 Logical AND
 operator</a></li>
-<li><a href="#logical-or-operator" id="toc-logical-or-operator"><span class="toc-section-number">3.17</span> 6.5.15 Logical OR
+<li><a href="#logical-or-operator" id="toc-logical-or-operator"><span class="toc-section-number">5.17</span> 6.5.15 Logical OR
 operator</a></li>
-<li><a href="#conditional-operator" id="toc-conditional-operator"><span class="toc-section-number">3.18</span> 6.5.16 Conditional
+<li><a href="#conditional-operator" id="toc-conditional-operator"><span class="toc-section-number">5.18</span> 6.5.16 Conditional
 operator</a></li>
-<li><a href="#compound-assignment" id="toc-compound-assignment"><span class="toc-section-number">3.19</span> 6.5.17.3 Compound
+<li><a href="#compound-assignment" id="toc-compound-assignment"><span class="toc-section-number">5.19</span> 6.5.17.3 Compound
 assignment</a></li>
-<li><a href="#comma-operator" id="toc-comma-operator"><span class="toc-section-number">3.20</span> 6.5.18 Comma operator</a></li>
-<li><a href="#constant-expressions" id="toc-constant-expressions"><span class="toc-section-number">3.21</span> 6.6.1 Constant
+<li><a href="#comma-operator" id="toc-comma-operator"><span class="toc-section-number">5.20</span> 6.5.18 Comma operator</a></li>
+<li><a href="#constant-expressions" id="toc-constant-expressions"><span class="toc-section-number">5.21</span> 6.6.1 Constant
 expressions</a></li>
-<li><a href="#storage-class-specifiers" id="toc-storage-class-specifiers"><span class="toc-section-number">3.22</span> 6.7.2 Storage-class
+<li><a href="#storage-class-specifiers" id="toc-storage-class-specifiers"><span class="toc-section-number">5.22</span> 6.7.2 Storage-class
 specifiers</a></li>
-<li><a href="#typeof-specifiers" id="toc-typeof-specifiers"><span class="toc-section-number">3.23</span> 6.7.3.6 Typeof
+<li><a href="#typeof-specifiers" id="toc-typeof-specifiers"><span class="toc-section-number">5.23</span> 6.7.3.6 Typeof
 specifiers</a></li>
-<li><a href="#alignment-specifier" id="toc-alignment-specifier"><span class="toc-section-number">3.24</span> 6.7.6 Alignment
+<li><a href="#alignment-specifier" id="toc-alignment-specifier"><span class="toc-section-number">5.24</span> 6.7.6 Alignment
 specifier</a></li>
-<li><a href="#array-declarators" id="toc-array-declarators"><span class="toc-section-number">3.25</span> 6.7.7.3 Array
+<li><a href="#array-declarators" id="toc-array-declarators"><span class="toc-section-number">5.25</span> 6.7.7.3 Array
 declarators</a></li>
-<li><a href="#type-definitions" id="toc-type-definitions"><span class="toc-section-number">3.26</span> 6.7.9 Type definitions</a></li>
-<li><a href="#statements-and-blocks" id="toc-statements-and-blocks"><span class="toc-section-number">3.27</span> 6.8.1 Statements and
+<li><a href="#type-definitions" id="toc-type-definitions"><span class="toc-section-number">5.26</span> 6.7.9 Type definitions</a></li>
+<li><a href="#statements-and-blocks" id="toc-statements-and-blocks"><span class="toc-section-number">5.27</span> 6.8.1 Statements and
 blocks</a></li>
-<li><a href="#expression-and-null-statements" id="toc-expression-and-null-statements"><span class="toc-section-number">3.28</span> 6.8.4 Expression and null
+<li><a href="#expression-and-null-statements" id="toc-expression-and-null-statements"><span class="toc-section-number">5.28</span> 6.8.4 Expression and null
 statements</a></li>
-<li><a href="#external-definitions" id="toc-external-definitions"><span class="toc-section-number">3.29</span> 6.9.1 External
+<li><a href="#external-definitions" id="toc-external-definitions"><span class="toc-section-number">5.29</span> 6.9.1 External
 definitions</a></li>
-<li><a href="#embed-preprocessing-directive" id="toc-embed-preprocessing-directive"><span class="toc-section-number">3.30</span> 6.10.4.1 #embed preprocessing
+<li><a href="#embed-preprocessing-directive" id="toc-embed-preprocessing-directive"><span class="toc-section-number">5.30</span> 6.10.4.1 #embed preprocessing
 directive</a></li>
+<li><a href="#the-va_start-macro" id="toc-the-va_start-macro"><span class="toc-section-number">5.31</span> 7.16.2.5 The
+<code class="sourceCode cpp">va_start</code> macro</a></li>
 </ul></li>
 </ul>
 </nav>
 <h1 data-number="1" id="abstract"><span class="header-section-number">1</span> Abstract<a href="#abstract" class="self-link"></a></h1>
 <p><a href="https://open-std.org/JTC1/SC22/WG14/www/docs/n3909.htm">N3909</a>
-“Discarded VI” introduces a notion of “discarded”. We think that it is
-confusing given the long-existing notion of discarded expression in C++,
-and not necessary to achieve the normative wording effect. This paper
-proposes an alternative wording for that paper.</p>
-<h1 data-number="2" id="approach"><span class="header-section-number">2</span> Approach<a href="#approach" class="self-link"></a></h1>
-<p>It is clarified that when an expression is not evaluated, the
-functions and object referenced by it or its subexpressions are not
-required to have definitions, i.e. those usages are not visible for the
-linker.</p>
-<h1 data-number="3" id="proposed-wording"><span class="header-section-number">3</span> Proposed wording<a href="#proposed-wording" class="self-link"></a></h1>
+“Discarded VI” introduces a notion of “discarded”. We believe that one
+of the aspects of it is harmul to portability of programs. Additionally,
+we find the term “discarded” confusing given its usage in the C Standard
+itself, and unnecessarily conflicting with the pre-existing term
+“unevaluated operand” that C++ introduced decades ago, and open-source
+implementations of C picked for their internal needs.</p>
+<h1 data-number="2" id="operands-of-logical-operators-have-to-have-definitions"><span class="header-section-number">2</span> Operands of logical operators
+have to have definitions<a href="#operands-of-logical-operators-have-to-have-definitions" class="self-link"></a></h1>
+<p>One of the changes N3909 proposes is to “discard” (make an
+unevaluated operand) the second operand of the logical AND and OR
+operators if the first operand is an integral constant expression equal
+to 0. This hurts portability of programs, because correctness of a
+program will depend on a quality-of-implementation matter of constant
+evaluation capabilities (<a href="https://godbolt.org/z/Yd44vz91n">Compiler Explorer</a>):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">extern</span> <span class="dt">int</span> i<span class="op">;</span> <span class="co">// definition of &#39;i&#39; is never provided</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> strlen<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">)</span> <span class="op">&amp;&amp;</span> i<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Clang, GCC, and SDCC compile and link this program without issuing
+diagnostics, while TCC issues a diagnostic that
+<code class="sourceCode cpp">i</code> is not defined. We believe the
+status quo is that this program has undefined behavior, because it
+violates constraint in N3998 6.9.1 paragraph 4, while N3909 will make
+this example well-formed.</p>
+<p>Clang and GCC would also reject this program if
+<code class="sourceCode cpp"><span class="op">-</span>fno<span class="op">-</span>builtin</code>
+is passed. For reference, C++ considers this program “ill-formed; no
+diagnostics required” per <a href="https://eel.is/c++draft/basic.def.odr#12.sentence-1">N5054
+[basic.def.odr] paragraph 12</a>.</p>
+<h1 data-number="3" id="why-unevaluated-operand"><span class="header-section-number">3</span> Why “unevaluated operand”?<a href="#why-unevaluated-operand" class="self-link"></a></h1>
+<p>This paper chose the term “unevaluted operand” over other
+alternatives, because it’s the term that the existing implementations
+use to refer to the likes of the operand of
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>. We
+were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We
+also inspected the source code of TCC, but we didn’t find any terms used
+to describe the operand of
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>. We
+believe the C Standard should use the existing term to avoid an
+unnecessary confusion for implementers.</p>
+<p>We understand that terms “not evaluated” and “unevaluated” might be
+seen synonymous, and they are, aside from the fact that unevaluated
+operands do not cause definitions to be need by the linker.</p>
+<h1 data-number="4" id="approach"><span class="header-section-number">4</span> Approach<a href="#approach" class="self-link"></a></h1>
+<ul>
+<li>Subexpressions are defined as expressions which are not full
+expressions.</li>
+<li>A term “unevaluated operand” is introduced.</li>
+<li>Unevaluated operands and their subexpressions are not
+evaluated.</li>
+<li>Unevaluated operands and their subexpressions do not cause
+definitions to be needed (e.g. for linkage purposes).</li>
+<li>Certain operands of
+<code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
+<code class="sourceCode cpp"><span class="kw">alignof</span></code>,
+<code class="sourceCode cpp">_Countof</code>,
+<code class="sourceCode cpp"><span class="ex">typeof</span></code>,
+<code class="sourceCode cpp">_Generic</code> are specified to be
+unevaluated in their respective subclauses; two enumerations of them in
+6.9.1 “External definitions” are removed.</li>
+<li>In contrast to N3909, operands of the logical AND and OR are
+<em>not</em> unevaluated.</li>
+</ul>
+<h1 data-number="5" id="proposed-wording"><span class="header-section-number">5</span> Proposed wording<a href="#proposed-wording" class="self-link"></a></h1>
 <div class="draftnote">
 <p>[ Drafting note: Until publication I’m quoting all the wording that
 talks about evaluation and program execution, so that it’s all in one
 place for us to consider. ]</p>
 </div>
-<h2 data-number="3.1" id="access-verb"><span class="header-section-number">3.1</span> 3.1 access (verb)<a href="#access-verb" class="self-link"></a></h2>
+<h2 data-number="5.1" id="access-verb"><span class="header-section-number">5.1</span> 3.1 access (verb)<a href="#access-verb" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-1" id="pnum-1" class="marginalized">4</a></span> Note 3 to entry: Expressions that are
 not evaluated do not access objects.</p>
 </blockquote>
-<h2 data-number="3.2" id="program-semantics"><span class="header-section-number">3.2</span> 5.2.2.4 Program semantics<a href="#program-semantics" class="self-link"></a></h2>
+<h2 data-number="5.2" id="program-semantics"><span class="header-section-number">5.2</span> 5.2.2.4 Program semantics<a href="#program-semantics" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-2" id="pnum-2" class="marginalized">3</a></span> <em>Evaluation</em> of an expression
 in general includes both value computations and initiation of side
 effects. Value computation for an lvalue expression includes determining
 the identity of the designated object. <span class="add"><ins>In some
-contexts, <em>unevaluated operands</em> appear; unevaluated operands are
-not evaluated.</ins></span></p>
+contexts, <em>unevaluated operands</em> appear (6.5.2.1, 6.5.4.5,
+6.7.3.6); unevaluated operands are not evaluated.</ins></span></p>
 <p><span class="marginalizedparent"><a href="#pnum-3" id="pnum-3" class="marginalized">4</a></span> [. . .]</p>
 <p><span class="marginalizedparent"><a href="#pnum-4" id="pnum-4" class="marginalized">5</a></span> In the abstract machine, all
 expressions are evaluated as specified by the semantics. An actual
@@ -1697,14 +1759,14 @@ input.</li>
 </ul>
 <p>This is the <em>observable behavior</em> of the program.</p>
 </blockquote>
-<h2 data-number="3.3" id="characteristics-of-floating-types-float.h"><span class="header-section-number">3.3</span> 5.3.5.3.3 Characteristics of
+<h2 data-number="5.3" id="characteristics-of-floating-types-float.h"><span class="header-section-number">5.3</span> 5.3.5.3.3 Characteristics of
 floating types
 <code class="sourceCode cpp"><span class="op">&lt;</span><span class="dt">float</span><span class="op">.</span>h<span class="op">&gt;</span></code><a href="#characteristics-of-floating-types-float.h" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">28</a></span> Each of the signaling NaN macros</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>      FLT_SNAN</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>      DBL_SNAN</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>      LDBL_SNAN</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>      FLT_SNAN</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      DBL_SNAN</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>      LDBL_SNAN</span></code></pre></div>
 <p>is defined if and only if the respective type contains signaling
 NaNs. They expand to a constant expression of the respective type
 representing a signaling NaN. If a signaling NaN macro, optionally
@@ -1712,7 +1774,7 @@ preceded by the unary + or - operator, is used as an initializer that is
 evaluated at translation time to initialize an object of the same type,
 the object is initialized with a signaling NaN value.</p>
 </blockquote>
-<h2 data-number="3.4" id="storage-durations-of-objects"><span class="header-section-number">3.4</span> 6.2.4 Storage durations of
+<h2 data-number="5.4" id="storage-durations-of-objects"><span class="header-section-number">5.4</span> 6.2.4 Storage durations of
 objects<a href="#storage-durations-of-objects" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-7" id="pnum-7" class="marginalized">2</a></span> The lifetime of an object is the
@@ -1778,7 +1840,7 @@ effective type. Such an object may not have a unique address.</p>
 <p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">footnote23</a></span> The address of such an object
 is taken implicitly when an array member is accessed.</p>
 </blockquote>
-<h2 data-number="3.5" id="lvalues-arrays-and-function-designators"><span class="header-section-number">3.5</span> 6.3.3.1 Lvalues, arrays, and
+<h2 data-number="5.5" id="lvalues-arrays-and-function-designators"><span class="header-section-number">5.5</span> 6.3.3.1 Lvalues, arrays, and
 function designators<a href="#lvalues-arrays-and-function-designators" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">1</a></span> An lvalue is an expression (with an
@@ -1807,7 +1869,7 @@ expression that is a pointer to an object,
 lvalue that designates the object to which
 <code class="sourceCode cpp">E</code> points.</p>
 </blockquote>
-<h2 data-number="3.6" id="void"><span class="header-section-number">3.6</span> 6.3.3.2 void<a href="#void" class="self-link"></a></h2>
+<h2 data-number="5.6" id="void"><span class="header-section-number">5.6</span> 6.3.3.2 void<a href="#void" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">1</a></span> An expression that has type
 <code class="sourceCode cpp"><span class="dt">void</span></code> is a
@@ -1816,8 +1878,8 @@ lvalue that designates the object to which
 a void expression, its value or designator is discarded. (A void
 expression is evaluated for its side effects.)</p>
 </blockquote>
-<h2 data-number="3.7" id="preprocessing-numbers"><span class="header-section-number">3.7</span> 6.4.9 Preprocessing numbers<a href="#preprocessing-numbers" class="self-link"></a></h2>
-<h3 data-number="3.7.1" id="semantics"><span class="header-section-number">3.7.1</span> Semantics<a href="#semantics" class="self-link"></a></h3>
+<h2 data-number="5.7" id="preprocessing-numbers"><span class="header-section-number">5.7</span> 6.4.9 Preprocessing numbers<a href="#preprocessing-numbers" class="self-link"></a></h2>
+<h3 data-number="5.7.1" id="semantics"><span class="header-section-number">5.7.1</span> Semantics<a href="#semantics" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">4</a></span> A preprocessing number does not have
 type or a value; it acquires both after a successful conversion (as part
@@ -1834,8 +1896,8 @@ preprocessing number are interpreted as numbers as well and the
 interpretation is of a decimal integer, even if the leading digit is
 <code class="sourceCode cpp"><span class="dv">0</span></code>.</p>
 </blockquote>
-<h2 data-number="3.8" id="expressions"><span class="header-section-number">3.8</span> 6.5.1 Expressions<a href="#expressions" class="self-link"></a></h2>
-<h3 data-number="3.8.1" id="semantics-1"><span class="header-section-number">3.8.1</span> Semantics<a href="#semantics-1" class="self-link"></a></h3>
+<h2 data-number="5.8" id="expressions"><span class="header-section-number">5.8</span> 6.5.1 Expressions<a href="#expressions" class="self-link"></a></h2>
+<h3 data-number="5.8.1" id="semantics-1"><span class="header-section-number">5.8.1</span> Semantics<a href="#semantics-1" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">4</a></span> The grouping of operators and operands
 is indicated by the syntax.<sup>67)</sup> <span class="add"><ins>A
@@ -1875,22 +1937,22 @@ occurs during the evaluation of an expression (that is, if the result is
 not mathematically defined or not in the range of representable values
 for its type), the behavior is undefined.</p>
 </blockquote>
-<h2 data-number="3.9" id="generic-selection"><span class="header-section-number">3.9</span> 6.5.2.1 Generic selection<a href="#generic-selection" class="self-link"></a></h2>
-<h3 data-number="3.9.1" id="semantics-2"><span class="header-section-number">3.9.1</span> Semantics<a href="#semantics-2" class="self-link"></a></h3>
+<h2 data-number="5.9" id="generic-selection"><span class="header-section-number">5.9</span> 6.5.2.1 Generic selection<a href="#generic-selection" class="self-link"></a></h2>
+<h3 data-number="5.9.1" id="semantics-2"><span class="header-section-number">5.9.1</span> Semantics<a href="#semantics-2" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand <span class="rm"><del>,</del></span> <span class="add"><ins>is unevaluated.
-The</ins></span> array length expressions, and typeof operators
-contained in the type names of generic associations are not evaluated.
-If a generic selection has a generic association with a type name that
-is compatible with the controlling type, then the result expression of
-the generic selection is the expression in that generic association.
-Otherwise, the result expression of the generic selection is the
-expression in the default generic association. None of the expressions
-from any other generic association of the generic selection is
-evaluated.</p>
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand<span class="rm"><del>,</del></span> <span class="add"><ins>and</ins></span>
+array length expressions<span class="rm"><del>, and typeof
+operators</del></span> contained in the type names of generic
+associations are <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>unevaluated operands</ins></span>. If a generic
+selection has a generic association with a type name that is compatible
+with the controlling type, then the result expression of the generic
+selection is the expression in that generic association. Otherwise, the
+result expression of the generic selection is the expression in the
+default generic association. None of the expressions from any other
+generic association of the generic selection is evaluated.</p>
 </blockquote>
-<h2 data-number="3.10" id="function-calls"><span class="header-section-number">3.10</span> 6.5.3.3 Function calls<a href="#function-calls" class="self-link"></a></h2>
-<h3 data-number="3.10.1" id="semantics-3"><span class="header-section-number">3.10.1</span> Semantics<a href="#semantics-3" class="self-link"></a></h3>
+<h2 data-number="5.10" id="function-calls"><span class="header-section-number">5.10</span> 6.5.3.3 Function calls<a href="#function-calls" class="self-link"></a></h2>
+<h3 data-number="5.10.1" id="semantics-3"><span class="header-section-number">5.10.1</span> Semantics<a href="#semantics-3" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">4</a></span> An argument can be an expression of
 any complete object type. In preparing for the call to a function, the
@@ -1903,8 +1965,8 @@ object, and the function can then change the value of the object pointed
 to. A parameter declared to have array or function type is adjusted to
 have a pointer type as described in 6.7.7.4.</p>
 </blockquote>
-<h2 data-number="3.11" id="compound-literals"><span class="header-section-number">3.11</span> 6.5.3.6 Compound literals<a href="#compound-literals" class="self-link"></a></h2>
-<h3 data-number="3.11.1" id="semantics-4"><span class="header-section-number">3.11.1</span> Semantics<a href="#semantics-4" class="self-link"></a></h3>
+<h2 data-number="5.11" id="compound-literals"><span class="header-section-number">5.11</span> 6.5.3.6 Compound literals<a href="#compound-literals" class="self-link"></a></h2>
+<h3 data-number="5.11.1" id="semantics-4"><span class="header-section-number">5.11.1</span> Semantics<a href="#semantics-4" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-29" id="pnum-29" class="marginalized">5</a></span> For a <em>compound literal</em>
 associated with function prototype scope:</p>
@@ -1937,9 +1999,9 @@ evaluation of the compound literal; if the storage duration is static or
 thread the initializer is (as if) evaluated once prior to program
 startup.</p>
 </blockquote>
-<h2 data-number="3.12" id="address-and-indirection-operators"><span class="header-section-number">3.12</span> 6.5.4.3 Address and
+<h2 data-number="5.12" id="address-and-indirection-operators"><span class="header-section-number">5.12</span> 6.5.4.3 Address and
 indirection operators<a href="#address-and-indirection-operators" class="self-link"></a></h2>
-<h3 data-number="3.12.1" id="semantics-5"><span class="header-section-number">3.12.1</span> Semantics<a href="#semantics-5" class="self-link"></a></h3>
+<h3 data-number="5.12.1" id="semantics-5"><span class="header-section-number">5.12.1</span> Semantics<a href="#semantics-5" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-32" id="pnum-32" class="marginalized">3</a></span> The unary
 <code class="sourceCode cpp"><span class="op">&amp;</span></code>
@@ -1966,12 +2028,12 @@ were changed to a
 Otherwise, the result is a pointer to the object or function designated
 by its operand.</p>
 </blockquote>
-<h2 data-number="3.13" id="the-sizeof-_countof-and-alignof-operators"><span class="header-section-number">3.13</span> 6.5.4.5 The
+<h2 data-number="5.13" id="the-sizeof-_countof-and-alignof-operators"><span class="header-section-number">5.13</span> 6.5.4.5 The
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
 <code class="sourceCode cpp">_Countof</code>, and
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>
 operators<a href="#the-sizeof-_countof-and-alignof-operators" class="self-link"></a></h2>
-<h3 data-number="3.13.1" id="semantics-6"><span class="header-section-number">3.13.1</span> Semantics<a href="#semantics-6" class="self-link"></a></h3>
+<h3 data-number="5.13.1" id="semantics-6"><span class="header-section-number">5.13.1</span> Semantics<a href="#semantics-6" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-33" id="pnum-33" class="marginalized">2</a></span> The
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>
@@ -1998,15 +2060,15 @@ otherwise, the operand is <span class="rm"><del>not
 evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>
 and the expression is an integer constant expression.</p>
 </blockquote>
-<h2 data-number="3.14" id="cast-operators"><span class="header-section-number">3.14</span> 6.5.5 Cast operators<a href="#cast-operators" class="self-link"></a></h2>
-<h3 data-number="3.14.1" id="semantics-7"><span class="header-section-number">3.14.1</span> Semantics<a href="#semantics-7" class="self-link"></a></h3>
+<h2 data-number="5.14" id="cast-operators"><span class="header-section-number">5.14</span> 6.5.5 Cast operators<a href="#cast-operators" class="self-link"></a></h2>
+<h3 data-number="5.14.1" id="semantics-7"><span class="header-section-number">5.14.1</span> Semantics<a href="#semantics-7" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-37" id="pnum-37" class="marginalized">5</a></span> Array length expressions and typeof
 operators contained in a type name used with a cast operator are
 evaluated whenever the cast expression is evaluated.</p>
 </blockquote>
-<h2 data-number="3.15" id="additive-operators"><span class="header-section-number">3.15</span> 6.5.7 Additive operators<a href="#additive-operators" class="self-link"></a></h2>
-<h3 data-number="3.15.1" id="semantics-8"><span class="header-section-number">3.15.1</span> Semantics<a href="#semantics-8" class="self-link"></a></h3>
+<h2 data-number="5.15" id="additive-operators"><span class="header-section-number">5.15</span> 6.5.7 Additive operators<a href="#additive-operators" class="self-link"></a></h2>
+<h3 data-number="5.15.1" id="semantics-8"><span class="header-section-number">5.15.1</span> Semantics<a href="#semantics-8" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-38" id="pnum-38" class="marginalized">9</a></span> When an expression that has integer
 type is added to or subtracted from a pointer, the result has the type
@@ -2050,8 +2112,8 @@ is defined to result in a null pointer value when
 <code class="sourceCode cpp">N</code> is zero and has undefined behavior
 otherwise.</p>
 </blockquote>
-<h2 data-number="3.16" id="logical-and-operator"><span class="header-section-number">3.16</span> 6.5.14 Logical AND operator<a href="#logical-and-operator" class="self-link"></a></h2>
-<h3 data-number="3.16.1" id="semantics-9"><span class="header-section-number">3.16.1</span> Semantics<a href="#semantics-9" class="self-link"></a></h3>
+<h2 data-number="5.16" id="logical-and-operator"><span class="header-section-number">5.16</span> 6.5.14 Logical AND operator<a href="#logical-and-operator" class="self-link"></a></h2>
+<h3 data-number="5.16.1" id="semantics-9"><span class="header-section-number">5.16.1</span> Semantics<a href="#semantics-9" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-40" id="pnum-40" class="marginalized">4</a></span> Unlike the bitwise binary
 <code class="sourceCode cpp"><span class="op">&amp;</span></code>
@@ -2062,8 +2124,8 @@ evaluated, there is a sequence point between the evaluations of the
 first and second operands. If the first operand compares equal to 0, the
 second operand is not evaluated.</p>
 </blockquote>
-<h2 data-number="3.17" id="logical-or-operator"><span class="header-section-number">3.17</span> 6.5.15 Logical OR operator<a href="#logical-or-operator" class="self-link"></a></h2>
-<h3 data-number="3.17.1" id="semantics-10"><span class="header-section-number">3.17.1</span> Semantics<a href="#semantics-10" class="self-link"></a></h3>
+<h2 data-number="5.17" id="logical-or-operator"><span class="header-section-number">5.17</span> 6.5.15 Logical OR operator<a href="#logical-or-operator" class="self-link"></a></h2>
+<h3 data-number="5.17.1" id="semantics-10"><span class="header-section-number">5.17.1</span> Semantics<a href="#semantics-10" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-41" id="pnum-41" class="marginalized">4</a></span> Unlike the bitwise
 <code class="sourceCode cpp"><span class="op">|</span></code> operator,
@@ -2073,8 +2135,8 @@ evaluated, there is a sequence point between the evaluations of the
 first and second operands. If the first operand compares unequal to 0,
 the second operand is not evaluated.</p>
 </blockquote>
-<h2 data-number="3.18" id="conditional-operator"><span class="header-section-number">3.18</span> 6.5.16 Conditional operator<a href="#conditional-operator" class="self-link"></a></h2>
-<h3 data-number="3.18.1" id="constraints"><span class="header-section-number">3.18.1</span> Constraints<a href="#constraints" class="self-link"></a></h3>
+<h2 data-number="5.18" id="conditional-operator"><span class="header-section-number">5.18</span> 6.5.16 Conditional operator<a href="#conditional-operator" class="self-link"></a></h2>
+<h3 data-number="5.18.1" id="constraints"><span class="header-section-number">5.18.1</span> Constraints<a href="#constraints" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">5</a></span> If one operand is a pointer to a
 variably modified type and the other operand is a null pointer constant
@@ -2087,7 +2149,7 @@ not part of a declaration for a function parameter and an array whose
 length expression remains unevaluated when the corresponding operand is
 not evaluated.</p>
 </blockquote>
-<h3 data-number="3.18.2" id="semantics-11"><span class="header-section-number">3.18.2</span> Semantics<a href="#semantics-11" class="self-link"></a></h3>
+<h3 data-number="5.18.2" id="semantics-11"><span class="header-section-number">5.18.2</span> Semantics<a href="#semantics-11" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-43" id="pnum-43" class="marginalized">6</a></span> The first operand is evaluated; there
 is a sequence point between its evaluation and the evaluation of the
@@ -2105,8 +2167,8 @@ operand that is not evaluated are treated as unspecified lengths in the
 determination of type compatibility and when forming the composite type
 according to 6.2.7.</p>
 </blockquote>
-<h2 data-number="3.19" id="compound-assignment"><span class="header-section-number">3.19</span> 6.5.17.3 Compound assignment<a href="#compound-assignment" class="self-link"></a></h2>
-<h3 data-number="3.19.1" id="semantics-12"><span class="header-section-number">3.19.1</span> Semantics<a href="#semantics-12" class="self-link"></a></h3>
+<h2 data-number="5.19" id="compound-assignment"><span class="header-section-number">5.19</span> 6.5.17.3 Compound assignment<a href="#compound-assignment" class="self-link"></a></h2>
+<h3 data-number="5.19.1" id="semantics-12"><span class="header-section-number">5.19.1</span> Semantics<a href="#semantics-12" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-47" id="pnum-47" class="marginalized">4</a></span> A <em>compound assignment</em> of the
 form
@@ -2121,8 +2183,8 @@ type, compound assignment is a read-modify-write operation with
 <code class="sourceCode cpp">memory_order_seq_cst</code> memory order
 semantics.</p>
 </blockquote>
-<h2 data-number="3.20" id="comma-operator"><span class="header-section-number">3.20</span> 6.5.18 Comma operator<a href="#comma-operator" class="self-link"></a></h2>
-<h3 data-number="3.20.1" id="semantics-13"><span class="header-section-number">3.20.1</span> Semantics<a href="#semantics-13" class="self-link"></a></h3>
+<h2 data-number="5.20" id="comma-operator"><span class="header-section-number">5.20</span> 6.5.18 Comma operator<a href="#comma-operator" class="self-link"></a></h2>
+<h3 data-number="5.20.1" id="semantics-13"><span class="header-section-number">5.20.1</span> Semantics<a href="#semantics-13" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">2</a></span> The left operand of a comma operator
 is evaluated as a void expression; there is a sequence point between its
@@ -2131,8 +2193,8 @@ evaluated; the result has its type and value.97)</p>
 <p><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">footnote97</a></span> A comma operator does not
 yield an lvalue.</p>
 </blockquote>
-<h2 data-number="3.21" id="constant-expressions"><span class="header-section-number">3.21</span> 6.6.1 Constant expressions<a href="#constant-expressions" class="self-link"></a></h2>
-<h3 data-number="3.21.1" id="semantics-14"><span class="header-section-number">3.21.1</span> Semantics<a href="#semantics-14" class="self-link"></a></h3>
+<h2 data-number="5.21" id="constant-expressions"><span class="header-section-number">5.21</span> 6.6.1 Constant expressions<a href="#constant-expressions" class="self-link"></a></h2>
+<h3 data-number="5.21.1" id="semantics-14"><span class="header-section-number">5.21.1</span> Semantics<a href="#semantics-14" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-50" id="pnum-50" class="marginalized">4</a></span> An expression that evaluates to a
 constant is required in several contexts. The most general form appears
@@ -2178,19 +2240,19 @@ operator is usually not evaluated (6.5.4.5).</p>
 <p>[ Drafting note: Unevaluated operands are not evaluated, so the first
 sentence in paragraph 5 applies to them without any changes. ]</p>
 </div>
-<h2 data-number="3.22" id="storage-class-specifiers"><span class="header-section-number">3.22</span> 6.7.2 Storage-class
+<h2 data-number="5.22" id="storage-class-specifiers"><span class="header-section-number">5.22</span> 6.7.2 Storage-class
 specifiers<a href="#storage-class-specifiers" class="self-link"></a></h2>
-<h3 data-number="3.22.1" id="constraints-1"><span class="header-section-number">3.22.1</span> Constraints<a href="#constraints-1" class="self-link"></a></h3>
+<h3 data-number="5.22.1" id="constraints-1"><span class="header-section-number">5.22.1</span> Constraints<a href="#constraints-1" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-53" id="pnum-53" class="marginalized">19</a></span> NOTE 3 The constraints for
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>
 objects are intended to enforce checks for portability at translation
 time.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> minusOne <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// constraint violation</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> uint_max <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="bu">U</span><span class="op">;</span> <span class="co">// ok</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethird <span class="op">=</span> <span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">;</span> <span class="co">// possible constraint violation</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethirdtrunc <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)(</span><span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">);</span> <span class="co">// ok</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">_Decimal32</span> small <span class="op">=</span> DEC64_TRUE_MIN <span class="op">*</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// constraint violation</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> minusOne <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// constraint violation</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> uint_max <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="bu">U</span><span class="op">;</span> <span class="co">// ok</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethird <span class="op">=</span> <span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">;</span> <span class="co">// possible constraint violation</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethirdtrunc <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)(</span><span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">);</span> <span class="co">// ok</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">_Decimal32</span> small <span class="op">=</span> DEC64_TRUE_MIN <span class="op">*</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// constraint violation</span></span></code></pre></div>
 <p>If a truncation of excess precision changes the value in the
 initializer of <code class="sourceCode cpp">onethird</code>, a
 constraint is violated and a diagnostic is required. In contrast to
@@ -2207,8 +2269,8 @@ the elements of the string literal
 “<code class="sourceCode cpp">\xFF</code>” can cause constraint
 violations at translation time [. . .]</p>
 </blockquote>
-<h2 data-number="3.23" id="typeof-specifiers"><span class="header-section-number">3.23</span> 6.7.3.6 Typeof specifiers<a href="#typeof-specifiers" class="self-link"></a></h2>
-<h3 data-number="3.23.1" id="semantics-15"><span class="header-section-number">3.23.1</span> Semantics<a href="#semantics-15" class="self-link"></a></h3>
+<h2 data-number="5.23" id="typeof-specifiers"><span class="header-section-number">5.23</span> 6.7.3.6 Typeof specifiers<a href="#typeof-specifiers" class="self-link"></a></h2>
+<h3 data-number="5.23.1" id="semantics-15"><span class="header-section-number">5.23.1</span> Semantics<a href="#semantics-15" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">4</a></span> The typeof specifier applies the
 typeof operators to an expression (6.5.1) or a type name. If the typeof
@@ -2229,19 +2291,19 @@ until a typeof specifier is no longer the operand.</p>
 <p><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">10</a></span> EXAMPLE 5 Variable length arrays with
 typeof operators perform the operation at execution time rather than
 translation time.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> vla_size <span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> <span class="dt">char</span> vla_type<span class="op">[</span>n <span class="op">+</span> <span class="dv">3</span><span class="op">];</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      vla_type b<span class="op">;</span> <span class="co">// variable length array</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">sizeof</span><span class="op">(</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="kw">typeof_unqual</span><span class="op">(</span>b<span class="op">)</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">);</span> <span class="co">// execution-time sizeof, translation-time typeof operation</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main <span class="op">()</span> <span class="op">{</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>vla_size<span class="op">(</span><span class="dv">10</span><span class="op">);</span> <span class="co">// vla_size returns 13</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> vla_size <span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> <span class="dt">char</span> vla_type<span class="op">[</span>n <span class="op">+</span> <span class="dv">3</span><span class="op">];</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      vla_type b<span class="op">;</span> <span class="co">// variable length array</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">sizeof</span><span class="op">(</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            <span class="kw">typeof_unqual</span><span class="op">(</span>b<span class="op">)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">);</span> <span class="co">// execution-time sizeof, translation-time typeof operation</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main <span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>vla_size<span class="op">(</span><span class="dv">10</span><span class="op">);</span> <span class="co">// vla_size returns 13</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
-<h2 data-number="3.24" id="alignment-specifier"><span class="header-section-number">3.24</span> 6.7.6 Alignment specifier<a href="#alignment-specifier" class="self-link"></a></h2>
+<h2 data-number="5.24" id="alignment-specifier"><span class="header-section-number">5.24</span> 6.7.6 Alignment specifier<a href="#alignment-specifier" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-60" id="pnum-60" class="marginalized">3</a></span> The constant expression shall be an
 integer constant expression. It shall evaluate to a valid fundamental
@@ -2249,8 +2311,8 @@ alignment, or to a valid extended alignment supported by the
 implementation for an object of the storage duration (if any) being
 declared, or to zero.</p>
 </blockquote>
-<h2 data-number="3.25" id="array-declarators"><span class="header-section-number">3.25</span> 6.7.7.3 Array declarators<a href="#array-declarators" class="self-link"></a></h2>
-<h3 data-number="3.25.1" id="constraints-2"><span class="header-section-number">3.25.1</span> Constraints<a href="#constraints-2" class="self-link"></a></h3>
+<h2 data-number="5.25" id="array-declarators"><span class="header-section-number">5.25</span> 6.7.7.3 Array declarators<a href="#array-declarators" class="self-link"></a></h2>
+<h3 data-number="5.25.1" id="constraints-2"><span class="header-section-number">5.25.1</span> Constraints<a href="#constraints-2" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">1</a></span> In addition to optional type
 qualifiers and the keyword
@@ -2267,7 +2329,7 @@ qualifiers and the keyword static shall appear only in a declaration of
 a function parameter with an array type, and then only in the outermost
 array type derivation.</p>
 </blockquote>
-<h3 data-number="3.25.2" id="semantics-16"><span class="header-section-number">3.25.2</span> Semantics<a href="#semantics-16" class="self-link"></a></h3>
+<h3 data-number="5.25.2" id="semantics-16"><span class="header-section-number">5.25.2</span> Semantics<a href="#semantics-16" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-62" id="pnum-62" class="marginalized">4</a></span> If the array length expression is not
 present, the array type is an incomplete type. If there is
@@ -2311,8 +2373,8 @@ implementations are not required to support; see 6.10.10.4.</p>
 <div class="draftnote">
 <p>[ Drafting note: add an example and a note ]</p>
 </div>
-<h2 data-number="3.26" id="type-definitions"><span class="header-section-number">3.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
-<h3 data-number="3.26.1" id="semantics-17"><span class="header-section-number">3.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
+<h2 data-number="5.26" id="type-definitions"><span class="header-section-number">5.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
+<h3 data-number="5.26.1" id="semantics-17"><span class="header-section-number">5.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">3</a></span> In a declaration whose storage-class
 specifier is typedef, each declarator defines an identifier to be a
@@ -2323,8 +2385,8 @@ each time the declaration of the typedef name is reached in the order of
 execution. A typedef declaration does not introduce a new type, only a
 synonym for the type so specified. That is, in the following
 declarations:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> T type_ident<span class="op">;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>      type_ident D<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> T type_ident<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      type_ident D<span class="op">;</span></span></code></pre></div>
 <p><code class="sourceCode cpp">type_ident</code> is defined as a
 typedef name with the type specified by the declaration specifiers in
 <code class="sourceCode cpp">T</code> (known as <em>T</em>), and the
@@ -2336,8 +2398,8 @@ name space as other identifiers declared in ordinary declarators. If the
 identifier is redeclared in an enclosed block, the type of the inner
 declaration shall not be inferred (6.7.10).</p>
 </blockquote>
-<h2 data-number="3.27" id="statements-and-blocks"><span class="header-section-number">3.27</span> 6.8.1 Statements and blocks<a href="#statements-and-blocks" class="self-link"></a></h2>
-<h3 data-number="3.27.1" id="semantics-18"><span class="header-section-number">3.27.1</span> Semantics<a href="#semantics-18" class="self-link"></a></h3>
+<h2 data-number="5.27" id="statements-and-blocks"><span class="header-section-number">5.27</span> 6.8.1 Statements and blocks<a href="#statements-and-blocks" class="self-link"></a></h2>
+<h3 data-number="5.27.1" id="semantics-18"><span class="header-section-number">5.27.1</span> Semantics<a href="#semantics-18" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">3</a></span> A <em>block</em> is either a primary
 block, a secondary block, or the block associated with a function
@@ -2389,9 +2451,9 @@ expression, evaluating it does not depend on nor produce any side
 effects, so the sequencing implications of being a full expression are
 not relevant to a constant expression.</p>
 </blockquote>
-<h2 data-number="3.28" id="expression-and-null-statements"><span class="header-section-number">3.28</span> 6.8.4 Expression and null
+<h2 data-number="5.28" id="expression-and-null-statements"><span class="header-section-number">5.28</span> 6.8.4 Expression and null
 statements<a href="#expression-and-null-statements" class="self-link"></a></h2>
-<h3 data-number="3.28.1" id="semantics-19"><span class="header-section-number">3.28.1</span> Semantics<a href="#semantics-19" class="self-link"></a></h3>
+<h3 data-number="5.28.1" id="semantics-19"><span class="header-section-number">5.28.1</span> Semantics<a href="#semantics-19" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">2</a></span> The attribute specifier sequence
 appertains to the expression. The expression in an expression statement
@@ -2400,8 +2462,8 @@ effects.<sup>156)</sup></p>
 <p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">footnote156</a></span> Such as assignments, and
 function calls which have side effects.</p>
 </blockquote>
-<h2 data-number="3.29" id="external-definitions"><span class="header-section-number">3.29</span> 6.9.1 External definitions<a href="#external-definitions" class="self-link"></a></h2>
-<h3 data-number="3.29.1" id="constraints-3"><span class="header-section-number">3.29.1</span> Constraints<a href="#constraints-3" class="self-link"></a></h3>
+<h2 data-number="5.29" id="external-definitions"><span class="header-section-number">5.29</span> 6.9.1 External definitions<a href="#external-definitions" class="self-link"></a></h2>
+<h3 data-number="5.29.1" id="constraints-3"><span class="header-section-number">5.29.1</span> Constraints<a href="#constraints-3" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">4</a></span> There shall be no more than one
 external definition for each identifier declared with internal linkage
@@ -2429,7 +2491,7 @@ selection;</del></span></li>
 whose result is not a variably modified type.</del></span></li>
 </ul>
 </blockquote>
-<h3 data-number="3.29.2" id="semantics-20"><span class="header-section-number">3.29.2</span> Semantics<a href="#semantics-20" class="self-link"></a></h3>
+<h3 data-number="5.29.2" id="semantics-20"><span class="header-section-number">5.29.2</span> Semantics<a href="#semantics-20" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">5</a></span> [. . .]</p>
 <p><span class="marginalizedparent"><a href="#pnum-74" id="pnum-74" class="marginalized">6</a></span> An <em>external definition</em> is an
@@ -2449,9 +2511,9 @@ there shall be no more than one.<sup>167)</sup></p>
 with external linkage is not used in an expression, there need be no
 external definition for it.</p>
 </blockquote>
-<h2 data-number="3.30" id="embed-preprocessing-directive"><span class="header-section-number">3.30</span> 6.10.4.1 #embed preprocessing
+<h2 data-number="5.30" id="embed-preprocessing-directive"><span class="header-section-number">5.30</span> 6.10.4.1 #embed preprocessing
 directive<a href="#embed-preprocessing-directive" class="self-link"></a></h2>
-<h3 data-number="3.30.1" id="semantics-21"><span class="header-section-number">3.30.1</span> Semantics<a href="#semantics-21" class="self-link"></a></h3>
+<h3 data-number="5.30.1" id="semantics-21"><span class="header-section-number">5.30.1</span> Semantics<a href="#semantics-21" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-76" id="pnum-76" class="marginalized">11</a></span> Either form of the #embed directive
 specified previously behaves as specified later in this subclause. The
@@ -2478,7 +2540,7 @@ the resource’s binary data is <code class="sourceCode cpp">fread</code>
 element width of 8 will yield a range of values from 0 to 255,
 inclusive.</p>
 </blockquote>
-<h3 data-number="3.30.2" id="recommended-practice"><span class="header-section-number">3.30.2</span> Recommended practice<a href="#recommended-practice" class="self-link"></a></h3>
+<h3 data-number="5.30.2" id="recommended-practice"><span class="header-section-number">5.30.2</span> Recommended practice<a href="#recommended-practice" class="self-link"></a></h3>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-78" id="pnum-78" class="marginalized">16</a></span> Implementations should take into
 account translation-time bit and byte orders as well as execution-time
@@ -2492,6 +2554,45 @@ into contiguous storage will compare bit-for-bit equal to an array of
 character type initialized from an
 <code class="sourceCode cpp"><span class="pp">#</span><span class="er">embed</span></code>
 directive’s expanded contents.</p>
+</blockquote>
+<h2 data-number="5.31" id="the-va_start-macro"><span class="header-section-number">5.31</span> 7.16.2.5 The
+<code class="sourceCode cpp">va_start</code> macro<a href="#the-va_start-macro" class="self-link"></a></h2>
+<h3 data-number="5.31.1" id="description"><span class="header-section-number">5.31.1</span> Description<a href="#description" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-79" id="pnum-79" class="marginalized">4</a></span> Only the first argument passed to
+<code class="sourceCode cpp">va_start</code> is evaluated. If any
+additional arguments expand to include unbalanced parentheses, or a
+preprocessing token that does not convert to a token, the behavior is
+undefined.</p>
+<p><span class="marginalizedparent"><a href="#pnum-80" id="pnum-80" class="marginalized">5</a></span> NOTE The macro allows additional
+arguments to be passed for <code class="sourceCode cpp">va_start</code>
+for compatibility with older versions of the library only.</p>
+</blockquote>
+<h3 data-number="5.31.2" id="recommended-practice-1"><span class="header-section-number">5.31.2</span> Recommended practice<a href="#recommended-practice-1" class="self-link"></a></h3>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-81" id="pnum-81" class="marginalized">7</a></span> Additional arguments beyond the first
+given to the <code class="sourceCode cpp">va_start</code> macro may be
+expanded and used in unspecified contexts where they are <span class="rm"><del>unevaluated</del></span> <span class="add"><ins>not
+evaluated</ins></span>. For example, an implementation diagnoses
+potentially erroneous input for an invocation of
+<code class="sourceCode cpp">va_start</code> such as:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>      <span class="pp">#include </span><span class="im">&lt;stdarg.h&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> miaou <span class="op">(...)</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">va_list</span> vl<span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            va_start<span class="op">(</span>vl<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">3.0</span><span class="op">,</span> <span class="st">&quot;12&quot;</span><span class="op">,</span> xd<span class="op">);</span> <span class="co">// diagnostic encouraged</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>            <span class="co">/* ... */</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>            va_end<span class="op">(</span>vl<span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">}</span></span></code></pre></div>
+<p>Simultaneously, <code class="sourceCode cpp">va_start</code> usage
+consistent with older revisions of this document should not produce a
+diagnostic:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>      <span class="pp">#include </span><span class="im">&lt;stdarg.h&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> neigh <span class="op">(</span><span class="dt">int</span> last_arg<span class="op">,</span> <span class="op">...)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">va_list</span> vl<span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>            va_start<span class="op">(</span>vl<span class="op">,</span> last_arg<span class="op">);</span> <span class="co">// no diagnostic</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>            <span class="co">/* ... */</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>            va_end<span class="op">(</span>vl<span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
 </div>
