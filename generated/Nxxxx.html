@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-12-03" />
+  <meta name="dcterms.date" content="2026-12-04" />
   <title>Unevaluated operands</title>
   <style>
 
@@ -1552,7 +1552,7 @@ operands</h2>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-12-03</td>
+    <td>2026-12-04</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1592,7 +1592,10 @@ operand”?</a></li>
 </ul></li>
 <li><a href="#operands-of-logical-operators-have-to-have-definitions" id="toc-operands-of-logical-operators-have-to-have-definitions"><span class="toc-section-number">3</span> Operands of logical operators have
 to have definitions</a></li>
-<li><a href="#approach" id="toc-approach"><span class="toc-section-number">4</span> Approach</a></li>
+<li><a href="#approach" id="toc-approach"><span class="toc-section-number">4</span> Approach</a>
+<ul>
+<li><a href="#open-questions" id="toc-open-questions"><span class="toc-section-number">4.1</span> Open questions</a></li>
+</ul></li>
 <li><a href="#proposed-wording" id="toc-proposed-wording"><span class="toc-section-number">5</span> Proposed wording</a>
 <ul>
 <li><a href="#access-verb" id="toc-access-verb"><span class="toc-section-number">5.1</span> 3.1 access (verb)</a></li>
@@ -1747,11 +1750,26 @@ unevaluated in their respective subclauses; two enumerations of them in
 <li>In contrast to N3909, operands of the logical AND and OR are
 <em>not</em> unevaluated, i.e. they are needed for linking.</li>
 </ul>
+<h2 data-number="4.1" id="open-questions"><span class="header-section-number">4.1</span> Open questions<a href="#open-questions" class="self-link"></a></h2>
+<p>There is compiler divergence between TCC on one hand, and Clang and
+GCC on the other hand, when VLA is an operand of
+<code class="sourceCode cpp"><span class="kw">alignof</span></code> (<a href="https://godbolt.org/z/f7rKaWzT9">Compiler Explorer</a>):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> n <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">typeof</span><span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">int</span><span class="op">[</span>n<span class="op">++]))</span> x<span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">typeof</span><span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">int</span><span class="op">[</span>n<span class="op">*=</span><span class="dv">2</span><span class="op">]))</span> y<span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> n<span class="op">;</span> <span class="co">// TCC returns 202, Clang and GCC return 100</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>It’s also not clear what should happen if
+<code class="sourceCode cpp">x</code> and
+<code class="sourceCode cpp">y</code> are declared at file scope.</p>
 <h1 data-number="5" id="proposed-wording"><span class="header-section-number">5</span> Proposed wording<a href="#proposed-wording" class="self-link"></a></h1>
 <div class="draftnote">
 <p>[ Drafting note: Until publication I’m quoting all the wording that
 talks about evaluation and program execution, so that it’s all in one
-place for us to consider. ]</p>
+place for consideration. ]</p>
 </div>
 <h2 data-number="5.1" id="access-verb"><span class="header-section-number">5.1</span> 3.1 access (verb)<a href="#access-verb" class="self-link"></a></h2>
 <blockquote>
@@ -1795,9 +1813,9 @@ floating types
 <code class="sourceCode cpp"><span class="op">&lt;</span><span class="dt">float</span><span class="op">.</span>h<span class="op">&gt;</span></code><a href="#characteristics-of-floating-types-float.h" class="self-link"></a></h2>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">28</a></span> Each of the signaling NaN macros</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>      FLT_SNAN</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>      DBL_SNAN</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>      LDBL_SNAN</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>      FLT_SNAN</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      DBL_SNAN</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>      LDBL_SNAN</span></code></pre></div>
 <p>is defined if and only if the respective type contains signaling
 NaNs. They expand to a constant expression of the respective type
 representing a signaling NaN. If a signaling NaN macro, optionally
@@ -2092,18 +2110,10 @@ expression.</p>
 <p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">3</a></span> The
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>
 operator yields the alignment requirement of its operand type. The
-operand is <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>an unevaluted operand</ins></span> and the expression
-is an integer constant expression. When applied to an array type <span class="add"><ins><em>T</em></ins></span>, the result is the alignment
-requirement of the element type<span class="add"><ins>, and the array
-length expressions of <em>T</em> is an unevaluated
-operand</ins></span>.</p>
+operand is not evaluated and the expression is an integer constant
+expression. When applied to an array type, the result is the alignment
+requirement of the element type.</p>
 </blockquote>
-<div class="draftnote">
-<p>[ Drafting note: Generally, array length expressions are evaluated
-even if the type-name is an unevaluated operand. However, the status quo
-of GCC, Clang and SDCC is that array length expressions in this case are
-unevaluated operands, too (<a href="https://godbolt.org/z/oW7nEcn3x">Compiler Explorer</a>). ]</p>
-</div>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">4</a></span> [. . .]</p>
 <p><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">5</a></span> The
@@ -2309,11 +2319,11 @@ specifiers<a href="#storage-class-specifiers" class="self-link"></a></h2>
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>
 objects are intended to enforce checks for portability at translation
 time.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> minusOne <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// constraint violation</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> uint_max <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="bu">U</span><span class="op">;</span> <span class="co">// ok</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethird <span class="op">=</span> <span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">;</span> <span class="co">// possible constraint violation</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethirdtrunc <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)(</span><span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">);</span> <span class="co">// ok</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">_Decimal32</span> small <span class="op">=</span> DEC64_TRUE_MIN <span class="op">*</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// constraint violation</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> minusOne <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span> <span class="co">// constraint violation</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">unsigned</span> <span class="dt">int</span> uint_max <span class="op">=</span> <span class="op">-</span><span class="dv">1</span><span class="bu">U</span><span class="op">;</span> <span class="co">// ok</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethird <span class="op">=</span> <span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">;</span> <span class="co">// possible constraint violation</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">double</span> onethirdtrunc <span class="op">=</span> <span class="op">(</span><span class="dt">double</span><span class="op">)(</span><span class="fl">1.0</span><span class="op">/</span><span class="fl">3.0</span><span class="op">);</span> <span class="co">// ok</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="kw">constexpr</span> <span class="dt">_Decimal32</span> small <span class="op">=</span> DEC64_TRUE_MIN <span class="op">*</span> <span class="dv">0</span><span class="op">;</span> <span class="co">// constraint violation</span></span></code></pre></div>
 <p>If a truncation of excess precision changes the value in the
 initializer of <code class="sourceCode cpp">onethird</code>, a
 constraint is violated and a diagnostic is required. In contrast to
@@ -2354,17 +2364,17 @@ until a typeof specifier is no longer the operand.</p>
 <p><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">10</a></span> EXAMPLE 5 Variable length arrays with
 typeof operators perform the operation at execution time rather than
 translation time.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> vla_size <span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> <span class="dt">char</span> vla_type<span class="op">[</span>n <span class="op">+</span> <span class="dv">3</span><span class="op">];</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>      vla_type b<span class="op">;</span> <span class="co">// variable length array</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">sizeof</span><span class="op">(</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>            <span class="kw">typeof_unqual</span><span class="op">(</span>b<span class="op">)</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">);</span> <span class="co">// execution-time sizeof, translation-time typeof operation</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main <span class="op">()</span> <span class="op">{</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>vla_size<span class="op">(</span><span class="dv">10</span><span class="op">);</span> <span class="co">// vla_size returns 13</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> vla_size <span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> <span class="dt">char</span> vla_type<span class="op">[</span>n <span class="op">+</span> <span class="dv">3</span><span class="op">];</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      vla_type b<span class="op">;</span> <span class="co">// variable length array</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="kw">sizeof</span><span class="op">(</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>            <span class="kw">typeof_unqual</span><span class="op">(</span>b<span class="op">)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">);</span> <span class="co">// execution-time sizeof, translation-time typeof operation</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main <span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>vla_size<span class="op">(</span><span class="dv">10</span><span class="op">);</span> <span class="co">// vla_size returns 13</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 <h2 data-number="5.24" id="alignment-specifier"><span class="header-section-number">5.24</span> 6.7.6 Alignment specifier<a href="#alignment-specifier" class="self-link"></a></h2>
 <blockquote>
@@ -2426,10 +2436,11 @@ length expression is evaluated. Where an array length expression is part
 of the operand with a
 <code class="sourceCode default cpp">_Countof</code> operator and
 changing the value of the array length expression would not affect the
-result of the operator, the array length expression is not evaluated.
-Where an array length expression is part of the operand of an
-<code class="sourceCode default cpp">alignof</code> operator, that
-expression is not evaluated.</del></span></p>
+result of the operator, the array length expression is not
+evaluated.</del></span> Where an array length expression is part of the
+operand of an
+<code class="sourceCode cpp"><span class="kw">alignof</span></code>
+operator, that expression is not evaluated.</p>
 <div class="add">
 <p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">5a</a></span> NOTE Array length expressions are
 evaluated even when the type-name is an unevaluated operand (6.5.1),
@@ -2454,10 +2465,7 @@ change an array length expression which is part of an operand of
 affecting the result of the operator. The array length expression must
 always be evaluated. Otherwise, how can
 <code class="sourceCode default cpp">_Countof</code> return the array
-length?</p>
-<p>The sentence about
-<code class="sourceCode default cpp">alignof</code> is moved to 6.5.4.5.
-]</p>
+length? ]</p>
 </div>
 <h2 data-number="5.26" id="type-definitions"><span class="header-section-number">5.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
 <h3 data-number="5.26.1" id="semantics-17"><span class="header-section-number">5.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
@@ -2471,8 +2479,8 @@ each time the declaration of the typedef name is reached in the order of
 execution. A typedef declaration does not introduce a new type, only a
 synonym for the type so specified. That is, in the following
 declarations:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> T type_ident<span class="op">;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>      type_ident D<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>      <span class="kw">typedef</span> T type_ident<span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>      type_ident D<span class="op">;</span></span></code></pre></div>
 <p><code class="sourceCode cpp">type_ident</code> is defined as a
 typedef name with the type specified by the declaration specifiers in
 <code class="sourceCode cpp">T</code> (known as <em>T</em>), and the
@@ -2689,23 +2697,23 @@ given to the <code class="sourceCode cpp">va_start</code> macro may be
 expanded and used in unspecified contexts where they are <span class="rm"><del>unevaluated operands</del></span> <span class="add"><ins>not evaluated</ins></span>. For example, an
 implementation diagnoses potentially erroneous input for an invocation
 of <code class="sourceCode cpp">va_start</code> such as:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>      <span class="pp">#include </span><span class="im">&lt;stdarg.h&gt;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> miaou <span class="op">(...)</span> <span class="op">{</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">va_list</span> vl<span class="op">;</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>            va_start<span class="op">(</span>vl<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">3.0</span><span class="op">,</span> <span class="st">&quot;12&quot;</span><span class="op">,</span> xd<span class="op">);</span> <span class="co">// diagnostic encouraged</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>            <span class="co">/* ... */</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>            va_end<span class="op">(</span>vl<span class="op">);</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">}</span></span></code></pre></div>
-<p>Simultaneously, <code class="sourceCode cpp">va_start</code> usage
-consistent with older revisions of this document should not produce a
-diagnostic:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>      <span class="pp">#include </span><span class="im">&lt;stdarg.h&gt;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> neigh <span class="op">(</span><span class="dt">int</span> last_arg<span class="op">,</span> <span class="op">...)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> miaou <span class="op">(...)</span> <span class="op">{</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">va_list</span> vl<span class="op">;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>            va_start<span class="op">(</span>vl<span class="op">,</span> last_arg<span class="op">);</span> <span class="co">// no diagnostic</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>            va_start<span class="op">(</span>vl<span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="fl">3.0</span><span class="op">,</span> <span class="st">&quot;12&quot;</span><span class="op">,</span> xd<span class="op">);</span> <span class="co">// diagnostic encouraged</span></span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>            <span class="co">/* ... */</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>            va_end<span class="op">(</span>vl<span class="op">);</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">}</span></span></code></pre></div>
+<p>Simultaneously, <code class="sourceCode cpp">va_start</code> usage
+consistent with older revisions of this document should not produce a
+diagnostic:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>      <span class="pp">#include </span><span class="im">&lt;stdarg.h&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> neigh <span class="op">(</span><span class="dt">int</span> last_arg<span class="op">,</span> <span class="op">...)</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">va_list</span> vl<span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>            va_start<span class="op">(</span>vl<span class="op">,</span> last_arg<span class="op">);</span> <span class="co">// no diagnostic</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>            <span class="co">/* ... */</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            va_end<span class="op">(</span>vl<span class="op">);</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>      <span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
 </div>
