@@ -21,20 +21,22 @@ toc-depth: 2
 Some expressions do not require evaluation, because the value of the expression is not relevant to program semantics.
 This happens in two distinct scenarios the Standard needs to distinguish:
 
-1) functions and objects within an expression that have to be defined somewhere in the program.
-2) functions and objects within an expression that don't have to be defined anywhere in the program.
+1) Functions and objects within an expression that have to be defined somewhere in the program.
+2) Functions and objects within an expression that don't have to be defined anywhere in the program.
 
 An example of (1) is with `some_object` in:
 
 ```c
-int i = 0;
+extern int some_object;
+int i = 1;
 i ? 2 : some_object;
 ```
 
 An example of (2) is with `another_object` in:
 
 ```c
-alignof(`another_object`);
+extern int another_object;
+alignof(another_object);
 ```
 
 ## Why "unevaluated operand"?
@@ -69,7 +71,6 @@ Clang and GCC would also reject this program if `-fno-builtin` is passed. For re
 - Unevaluated operands do not cause definitions to be needed for linking.
 - Certain operands of `sizeof`, `alignof`, `_Countof`, `typeof`, `_Generic` are specified to be unevaluated in their respective subclauses; two enumerations of them in 6.9.1 "External definitions" are removed.
 - In contrast to N3909, operands of the logical AND and OR are _not_ unevaluated, i.e. they are needed for linking.
-- In contrast to N3909, operand of `alignof` is _not_ unevalued, i.e. it is needed for linking.
 
 # Proposed wording
 
@@ -265,9 +266,13 @@ Changes 6.5.4.5 paragraphs 2 and 5 as follows:
 > If the type of the operand does not have a known constant size, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [an unevaluated operand]{.add} and the expression is an integer constant expression.
 >
 > [3]{.pnum} The `alignof` operator yields the alignment requirement of its operand type.
-> The operand is not evaluated and the expression is an integer constant expression.
-> When applied to an array type [_T_]{.add}, the result is the alignment requirement of the element type[, and the array length expression of _T_ is an unevaluated operand]{.add}.
->
+> The operand is [not evaluated]{.rm} [an unevaluted operand]{.add} and the expression is an integer constant expression.
+> When applied to an array type [_T_]{.add}, the result is the alignment requirement of the element type[, and the array length expressions of _T_ is an unevaluated operand]{.add}.
+
+::: draftnote
+Generally, array length expressions are evaluated even if the type-name is an unevaluated operand. However, the status quo of GCC, Clang and SDCC is that array length expressions in this case are unevaluated operands, too ([Compiler Explorer](https://godbolt.org/z/oW7nEcn3x)).
+:::
+
 > [4]{.pnum} [. . .]
 >
 > [5]{.pnum} The `_Countof` operator yields the number of elements of its operand.
@@ -454,7 +459,7 @@ Change 6.7.7.3 paragraph 5 as follows and add a note after it:
 > Where an array length expression is part of the operand of an `alignof` operator, that expression is not evaluated.]{.rm}
 >
 > ::: add
-> [5a]{.pnum} NOTE Array length expressions are evaluated even when the type-name is an unevaluated operand (6.5.1).
+> [5a]{.pnum} NOTE Array length expressions are evaluated even when the type-name is an unevaluated operand (6.5.1), except for operand of `alignof`.
 > :::
 >
 > [footnote133]{.pnum} They cannot be used in function declarations that are definitions (see 6.7.7.4 and 6.9.2).
@@ -464,9 +469,9 @@ Change 6.7.7.3 paragraph 5 as follows and add a note after it:
 ::: draftnote
 Removal of the `sizeof` sentence: it is no longer needed because 5.2.2.4 already allows the behavior under the as-if rule.
 
-Removal of the `_Countof` sentence: this repairs a defect introduce by N3369. There is no way to change an array length expression which is part of an operand of `_Countof` without also affecting the result of the operator. The array length expression must always be evaluated. Otherwise, how can `_Countof` return the array length?
+Removal of the `_Countof` sentence: this repairs a defect introduced by N3369. There is no way to change an array length expression which is part of an operand of `_Countof` without also affecting the result of the operator. The array length expression must always be evaluated. Otherwise, how can `_Countof` return the array length?
 
-`alignof` sentence is moved to 6.5.4.5.
+The sentence about `alignof` is moved to 6.5.4.5.
 :::
 
 ## 6.7.9 Type definitions

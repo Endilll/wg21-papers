@@ -1668,18 +1668,20 @@ sufficient<a href="#not-evaluated-alone-is-not-sufficient" class="self-link"></a
 expression is not relevant to program semantics. This happens in two
 distinct scenarios the Standard needs to distinguish:</p>
 <ol type="1">
-<li>functions and objects within an expression that have to be defined
+<li>Functions and objects within an expression that have to be defined
 somewhere in the program.</li>
-<li>functions and objects within an expression that don’t have to be
+<li>Functions and objects within an expression that don’t have to be
 defined anywhere in the program.</li>
 </ol>
 <p>An example of (1) is with
 <code class="sourceCode cpp">some_object</code> in:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>i <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> some_object<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">extern</span> <span class="dt">int</span> some_object<span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>i <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> some_object<span class="op">;</span></span></code></pre></div>
 <p>An example of (2) is with
 <code class="sourceCode cpp">another_object</code> in:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">alignof</span><span class="op">(</span>`another_object`<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">extern</span> <span class="dt">int</span> another_object<span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">alignof</span><span class="op">(</span>another_object<span class="op">);</span></span></code></pre></div>
 <h2 data-number="2.1" id="why-unevaluated-operand"><span class="header-section-number">2.1</span> Why “unevaluated operand”?<a href="#why-unevaluated-operand" class="self-link"></a></h2>
 <p>This paper chose the term “unevaluted operand” for expressions whose
 value is not needed and which do not cause definitions to be need for
@@ -1744,9 +1746,6 @@ unevaluated in their respective subclauses; two enumerations of them in
 6.9.1 “External definitions” are removed.</li>
 <li>In contrast to N3909, operands of the logical AND and OR are
 <em>not</em> unevaluated, i.e. they are needed for linking.</li>
-<li>In contrast to N3909, operand of
-<code class="sourceCode cpp"><span class="kw">alignof</span></code> is
-<em>not</em> unevalued, i.e. it is needed for linking.</li>
 </ul>
 <h1 data-number="5" id="proposed-wording"><span class="header-section-number">5</span> Proposed wording<a href="#proposed-wording" class="self-link"></a></h1>
 <div class="draftnote">
@@ -2093,11 +2092,19 @@ expression.</p>
 <p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">3</a></span> The
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>
 operator yields the alignment requirement of its operand type. The
-operand is not evaluated and the expression is an integer constant
-expression. When applied to an array type <span class="add"><ins><em>T</em></ins></span>, the result is the alignment
+operand is <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>an unevaluted operand</ins></span> and the expression
+is an integer constant expression. When applied to an array type <span class="add"><ins><em>T</em></ins></span>, the result is the alignment
 requirement of the element type<span class="add"><ins>, and the array
-length expression of <em>T</em> is an unevaluated
+length expressions of <em>T</em> is an unevaluated
 operand</ins></span>.</p>
+</blockquote>
+<div class="draftnote">
+<p>[ Drafting note: Generally, array length expressions are evaluated
+even if the type-name is an unevaluated operand. However, the status quo
+of GCC, Clang and SDCC is that array length expressions in this case are
+unevaluated operands, too (<a href="https://godbolt.org/z/oW7nEcn3x">Compiler Explorer</a>). ]</p>
+</div>
+<blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">4</a></span> [. . .]</p>
 <p><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">5</a></span> The
 <code class="sourceCode cpp">_Countof</code> operator yields the number
@@ -2425,7 +2432,9 @@ Where an array length expression is part of the operand of an
 expression is not evaluated.</del></span></p>
 <div class="add">
 <p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">5a</a></span> NOTE Array length expressions are
-evaluated even when the type-name is an unevaluated operand (6.5.1).</p>
+evaluated even when the type-name is an unevaluated operand (6.5.1),
+except for operand of
+<code class="sourceCode default cpp">alignof</code>.</p>
 </div>
 <p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">footnote133</a></span> They cannot be used in
 function declarations that are definitions (see 6.7.7.4 and 6.9.2).</p>
@@ -2439,15 +2448,16 @@ implementations are not required to support; see 6.10.10.4.</p>
 longer needed because 5.2.2.4 already allows the behavior under the
 as-if rule.</p>
 <p>Removal of the <code class="sourceCode default cpp">_Countof</code>
-sentence: this repairs a defect introduce by N3369. There is no way to
+sentence: this repairs a defect introduced by N3369. There is no way to
 change an array length expression which is part of an operand of
 <code class="sourceCode default cpp">_Countof</code> without also
 affecting the result of the operator. The array length expression must
 always be evaluated. Otherwise, how can
 <code class="sourceCode default cpp">_Countof</code> return the array
 length?</p>
-<p><code class="sourceCode default cpp">alignof</code> sentence is moved
-to 6.5.4.5. ]</p>
+<p>The sentence about
+<code class="sourceCode default cpp">alignof</code> is moved to 6.5.4.5.
+]</p>
 </div>
 <h2 data-number="5.26" id="type-definitions"><span class="header-section-number">5.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
 <h3 data-number="5.26.1" id="semantics-17"><span class="header-section-number">5.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
