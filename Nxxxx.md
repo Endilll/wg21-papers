@@ -16,6 +16,31 @@ toc-depth: 2
 
 [N3909](https://open-std.org/JTC1/SC22/WG14/www/docs/n3909.htm) "Discarded VI" introduces a notion of "discarded". We believe that one of the aspects of it is harmul to portability of programs. Additionally, we find the term "discarded" confusing given its usage in the C Standard itself, and unnecessarily conflicting with the pre-existing term "unevaluated operand" that C++ introduced decades ago, and open-source implementations of C picked for their internal needs.
 
+# "Not evaluated" alone is not sufficient
+
+Some expressions do not require evaluation, because the value of the expression is not relevant to program semantics.
+This happens in two distinct scenarios the Standard needs to distinguish:
+
+1) functions and objects within an expression that have to be defined somewhere in the program.
+2) functions and objects within an expression that don't have to be defined anywhere in the program.
+
+An example of (1) is with `some_object` in:
+
+```c
+int i = 0;
+i ? 2 : some_object;
+```
+
+An example of (2) is with `another_object` in:
+
+```c
+alignof(`another_object`);
+```
+
+## Why "unevaluated operand"?
+
+This paper chose the term "unevaluted operand" for expressions whose value is not needed and which do not cause definitions to be need for linking (described as scenario 2 in the previous section) over other alternatives, because it's the term that the existing implementations use to refer to the likes of the operand of `sizeof`. We were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We also inspected the source code of TCC, but we didn't find any terms used to describe the operand of `sizeof`. We believe the C Standard should use the existing term to avoid an unnecessary confusion for implementers.
+
 # Operands of logical operators have to have definitions
 
 One of the changes N3909 proposes is to "discard" (make an unevaluated operand) the second operand of the logical AND and OR operators if the first operand is an integral constant expression equal to 0. This hurts portability of programs, because correctness of a program will depend on a quality-of-implementation matter of constant evaluation capabilities ([Compiler Explorer](https://godbolt.org/z/Yd44vz91n)):
@@ -30,19 +55,9 @@ int main() {
 }
 ```
 
-Clang, GCC, and SDCC compile and link this program without issuing diagnostics, while TCC issues a diagnostic that `i` is not defined. We believe the status quo is that this program has undefined behavior, because it violates N3998 6.9.1 paragraph 6, while N3909 will make this example well-formed.
+Clang, GCC, and SDCC compile and link this program without issuing diagnostics, while TCC issues a diagnostic that `i` is not defined. We believe the status quo is that this program has undefined behavior, because it violates [N3886 6.9.1 paragraph 6](https://cstd.eisie.net/n3886.html#6.9.1p6), while N3909 will make this example well-formed.
 
 Clang and GCC would also reject this program if `-fno-builtin` is passed. For reference, C++ considers this program "ill-formed; no diagnostics required" per [N5054 [basic.def.odr] paragraph 12](https://eel.is/c++draft/basic.def.odr#12.sentence-1), which is what C considers the undefined behavior.
-
-# Why "unevaluated operand"?
-
-In addition to the existing notion of expressions being evaluated or not evaluated, we need a term for expressions which are not evaluated and which do not cause definitions to be needed for linking. This paper chose the term "unevaluted operand" over other alternatives, because it's the term that the existing implementations use to refer to the likes of the operand of `sizeof`. We were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We also inspected the source code of TCC, but we didn't find any terms used to describe the operand of `sizeof`. We believe the C Standard should use the existing term to avoid an unnecessary confusion for implementers.
-
-::: draftnote
-We understand that terms "not evaluated" and "unevaluated" might be seen synonymous, and they do mean the same thing, aside from the fact that unevaluated operands do not cause definitions to be need by the linker.
-
-We need two separate terms of art in the specification because the Standard needs to distinguish between when a symbol is needed for linking or not. We intentionally selected the terms "not evaluated" and "unevaluated" because they are synonyms and terms of art already used in the C standard, by multiple C implementations, and by the C++ standard. "Not evaluated" has the English prose meaning; "unevaluated" means "not evaluated and additionally not needed by the linker".
-:::
 
 # Approach
 
@@ -53,7 +68,8 @@ We need two separate terms of art in the specification because the Standard need
 - Unevaluated operands are not evaluated.
 - Unevaluated operands do not cause definitions to be needed for linking.
 - Certain operands of `sizeof`, `alignof`, `_Countof`, `typeof`, `_Generic` are specified to be unevaluated in their respective subclauses; two enumerations of them in 6.9.1 "External definitions" are removed.
-- In contrast to N3909, operands of the logical AND and OR are _not_ unevaluated.
+- In contrast to N3909, operands of the logical AND and OR are _not_ unevaluated, i.e. they are needed for linking.
+- In contrast to N3909, operand of `alignof` is _not_ unevalued, i.e. it is needed for linking.
 
 # Proposed wording
 
@@ -198,16 +214,6 @@ Change 6.5.2.1 paragraph 3 as follows:
 The operand of `typeof` operators is specified as an unevaluated operand in 6.7.3.6. Constant array length expressions need to be evaluated in order to determine the compatibility of array types, and non-constant array length expression are replaced with `*` per N3348, so the specification of `_Generic` needs not to be concerned with array length expressions.
 :::
 
-::: draftnote
-```c
-extern const int c; // definition is never provided
-extern int i;
-static_assert(_Generic(int[c], int[j]: 1)); // #1
-static_assert(_Generic(int[c], int[j]: 1, int[2]: 2)); // #2
-```
-I believe our paper makes #1 ill-formed, because the definition of `c` is needed by the linker, but it's not really needed to determine type compatibility. However, being smart here means that the behavior will be different between #1 and #2, which is too subtle to my taste.
-:::
-
 ## 6.5.3.3 Function calls
 
 ### Semantics
@@ -251,7 +257,7 @@ I believe our paper makes #1 ill-formed, because the definition of `c` is needed
 
 ### Semantics
 
-Changes 6.5.4.5 paragraphs 2, 3, and 5 as follows:
+Changes 6.5.4.5 paragraphs 2 and 5 as follows:
 
 > [2]{.pnum} The `sizeof` operator yields the size (in bytes) of its operand, which can be an expression or the parenthesized name of a type.
 > The size is determined from the type of the operand.
@@ -259,8 +265,8 @@ Changes 6.5.4.5 paragraphs 2, 3, and 5 as follows:
 > If the type of the operand does not have a known constant size, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [an unevaluated operand]{.add} and the expression is an integer constant expression.
 >
 > [3]{.pnum} The `alignof` operator yields the alignment requirement of its operand type.
-> The operand is [not evaluated]{.rm} [an unevaluated operand]{.add} and the expression is an integer constant expression.
-> When applied to an array type, the result is the alignment requirement of the element type.
+> The operand is not evaluated and the expression is an integer constant expression.
+> When applied to an array type [_T_]{.add}, the result is the alignment requirement of the element type[, and the array length expression of _T_ is an unevaluated operand]{.add}.
 >
 > [4]{.pnum} [. . .]
 >
@@ -456,7 +462,11 @@ Change 6.7.7.3 paragraph 5 as follows and add a note after it:
 > [footnote134]{.pnum} Variable length arrays with automatic storage duration are a conditional feature that implementations are not required to support; see 6.10.10.4.
 
 ::: draftnote
-add an example and a note
+Removal of the `sizeof` sentence: it is no longer needed because 5.2.2.4 already allows the behavior under the as-if rule.
+
+Removal of the `_Countof` sentence: this repairs a defect introduce by N3369. There is no way to change an array length expression which is part of an operand of `_Countof` without also affecting the result of the operator. The array length expression must always be evaluated. Otherwise, how can `_Countof` return the array length?
+
+`alignof` sentence is moved to 6.5.4.5.
 :::
 
 ## 6.7.9 Type definitions
