@@ -1,7 +1,7 @@
 ---
 title: "Unevaluated operands"
 document: Nxxxx
-date: 2026-12-02
+date: 2026-12-03
 audience: WG14
 author:
   - name: Vlad Serebrennikov
@@ -36,18 +36,22 @@ Clang and GCC would also reject this program if `-fno-builtin` is passed. For re
 
 # Why "unevaluated operand"?
 
-This paper chose the term "unevaluted operand" over other alternatives, because it's the term that the existing implementations use to refer to the likes of the operand of `sizeof`. We were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We also inspected the source code of TCC, but we didn't find any terms used to describe the operand of `sizeof`. We believe the C Standard should use the existing term to avoid an unnecessary confusion for implementers.
+In addition to the existing notion of expressions being evaluated or not evaluated, we need a term for expressions which are not evaluated and which do not cause definitions to be needed for linking. This paper chose the term "unevaluted operand" over other alternatives, because it's the term that the existing implementations use to refer to the likes of the operand of `sizeof`. We were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We also inspected the source code of TCC, but we didn't find any terms used to describe the operand of `sizeof`. We believe the C Standard should use the existing term to avoid an unnecessary confusion for implementers.
 
+::: draftnote
 We understand that terms "not evaluated" and "unevaluated" might be seen synonymous, and they do mean the same thing, aside from the fact that unevaluated operands do not cause definitions to be need by the linker.
 
 We need two separate terms of art in the specification because the Standard needs to distinguish between when a symbol is needed for linking or not. We intentionally selected the terms "not evaluated" and "unevaluated" because they are synonyms and terms of art already used in the C standard, by multiple C implementations, and by the C++ standard. "Not evaluated" has the English prose meaning; "unevaluated" means "not evaluated and additionally not needed by the linker".
+:::
 
 # Approach
 
 - Subexpressions are defined as expressions which are not full expressions.
+- An example is added that makes it clear that array length expressions are a subexpression of the expression that contains the type-name (e.g. `alignof`).
 - A term "unevaluated operand" is introduced.
-- Unevaluated operands and their subexpressions are not evaluated.
-- Unevaluated operands and their subexpressions do not cause definitions to be needed (e.g. for linkage purposes).
+- Subexpressions of an unevaluated operand are unevaluated operands themselves, except for array length expressions.
+- Unevaluated operands are not evaluated.
+- Unevaluated operands do not cause definitions to be needed for linking.
 - Certain operands of `sizeof`, `alignof`, `_Countof`, `typeof`, `_Generic` are specified to be unevaluated in their respective subclauses; two enumerations of them in 6.9.1 "External definitions" are removed.
 - In contrast to N3909, operands of the logical AND and OR are _not_ unevaluated.
 
@@ -62,6 +66,8 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 > [4]{.pnum} Note 3 to entry: Expressions that are not evaluated do not access objects.
 
 ## 5.2.2.4 Program semantics
+
+Change 5.2.2.4 paragraph 3 as follows:
 
 > [3]{.pnum} _Evaluation_ of an expression in general includes both value computations and initiation of side effects.
 > Value computation for an lvalue expression includes determining the identity of the designated object.
@@ -162,6 +168,8 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 
 ### Semantics
 
+Change 6.5.1 paragraph 4 as follows:
+
 > [4]{.pnum} The grouping of operators and operands is indicated by the syntax.^67)^
 > [A subexpression _S_ of an unevaluated operand is an unevaluated operand, unless _S_ is an array length expression.]{.add}
 > Except as specified later, side effects and value computations of subexpressions are unsequenced.^68)^
@@ -179,13 +187,25 @@ Until publication I'm quoting all the wording that talks about evaluation and pr
 
 ### Semantics
 
-> [3]{.pnum} The generic controlling operand [, array length expressions, and typeof operators contained in the type names of generic associations are not evaluated]{.rm} [is an unevaluated operand]{.add}.
+Change 6.5.2.1 paragraph 3 as follows:
+
+> [3]{.pnum} The generic controlling operand[, array length expressions, and typeof operators contained in the type names of generic associations are not evaluated]{.rm} [is an unevaluated operand]{.add}.
 > If a generic selection has a generic association with a type name that is compatible with the controlling type, then the result expression of the generic selection is the expression in that generic association.
 > Otherwise, the result expression of the generic selection is the expression in the default generic association.
 > None of the expressions from any other generic association of the generic selection is evaluated.
 
 ::: draftnote
-The operand of typeof operator is specified as an unevaluated operand. Constant array length expressions need to be evaluated in order to determine the compatibility of array types, and non-constant array length expression are replaced with `*` per N3348, so the specification of `_Generic` needs not to be concerned with it.
+The operand of `typeof` operators is specified as an unevaluated operand in 6.7.3.6. Constant array length expressions need to be evaluated in order to determine the compatibility of array types, and non-constant array length expression are replaced with `*` per N3348, so the specification of `_Generic` needs not to be concerned with array length expressions.
+:::
+
+::: draftnote
+```c
+extern const int c; // definition is never provided
+extern int i;
+static_assert(_Generic(int[c], int[j]: 1)); // #1
+static_assert(_Generic(int[c], int[j]: 1, int[2]: 2)); // #2
+```
+I believe our paper makes #1 ill-formed, because the definition of `c` is needed by the linker, but it's not really needed to determine type compatibility. However, being smart here means that the behavior will be different between #1 and #2, which is too subtle to my taste.
 :::
 
 ## 6.5.3.3 Function calls
@@ -231,13 +251,15 @@ The operand of typeof operator is specified as an unevaluated operand. Constant 
 
 ### Semantics
 
+Changes 6.5.4.5 paragraphs 2, 3, and 5 as follows:
+
 > [2]{.pnum} The `sizeof` operator yields the size (in bytes) of its operand, which can be an expression or the parenthesized name of a type.
 > The size is determined from the type of the operand.
 > The result is an integer.
-> If the type of the operand does not have a known constant size, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [unevaluated]{.add} and the expression is an integer constant expression.
+> If the type of the operand does not have a known constant size, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [an unevaluated operand]{.add} and the expression is an integer constant expression.
 >
 > [3]{.pnum} The `alignof` operator yields the alignment requirement of its operand type.
-> The operand is [not evaluated]{.rm} [unevaluated]{.add} and the expression is an integer constant expression.
+> The operand is [not evaluated]{.rm} [an unevaluated operand]{.add} and the expression is an integer constant expression.
 > When applied to an array type, the result is the alignment requirement of the element type.
 >
 > [4]{.pnum} [. . .]
@@ -245,7 +267,7 @@ The operand of typeof operator is specified as an unevaluated operand. Constant 
 > [5]{.pnum} The `_Countof` operator yields the number of elements of its operand.
 > The number of elements is determined from the type of the operand.
 > The result is an integer.
-> If the number of elements of the array type is variable, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [unevaluated]{.add} and the expression is an integer constant expression.
+> If the number of elements of the array type is variable, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [an unevaluated operand]{.add} and the expression is an integer constant expression.
 
 ## 6.5.5 Cast operators
 
@@ -285,8 +307,10 @@ The operand of typeof operator is specified as an unevaluated operand. Constant 
 
 ### Constraints
 
-> [5]{.pnum} If one operand is a pointer to a variably modified type and the other operand is a null pointer constant or has type `nullptr_t`, the variably modified type shall not depend on array length expressions that would remain unevaluated when the corresponding operand is not evaluated.
-> When recursively forming a composite type to determine the result type, no composite type shall be formed from an array of unknown length that is not part of a declaration for a function parameter and an array whose length expression remains unevaluated when the corresponding operand is not evaluated.
+Change 6.5.16 paragraph 5 as follows:
+
+> [5]{.pnum} If one operand is a pointer to a variably modified type and the other operand is a null pointer constant or has type `nullptr_t`, the variably modified type shall not depend on array length expressions that would remain [unevaluated]{.rm} [not evaluated]{.add} when the corresponding operand is not evaluated.
+> When recursively forming a composite type to determine the result type, no composite type shall be formed from an array of unknown length that is not part of a declaration for a function parameter and an array whose length expression remains [unevaluated]{.rm} [not evaluated]{.add} when the corresponding operand is not evaluated.
 
 ### Semantics
 
@@ -311,7 +335,7 @@ The operand of typeof operator is specified as an unevaluated operand. Constant 
 ### Semantics
 
 > [2]{.pnum} The left operand of a comma operator is evaluated as a void expression; there is a sequence point between its evaluation and that of the right operand.
-> Then the right operand is evaluated; the result has its type and value.97)
+> Then the right operand is evaluated; the result has its type and value.^97)^
 >
 > [footnote97]{.pnum} A comma operator does not yield an lvalue.
 
@@ -333,7 +357,9 @@ The operand of typeof operator is specified as an unevaluated operand. Constant 
 > - an arithmetic constant expression,
 > - an address constant, or
 > - an address constant for a complete object type plus or minus an integer constant expression.
->
+
+Change 6.6.1 paragraph 6 as follows:
+
 > [6]{.pnum} NOTE 2 [The operand of a `alignof` operator is not evaluated.]{.add} The operand of a `typeof` (6.7.3.6), `sizeof`, [or]{.add} `_Countof`[, or `alignof`]{.rm} operator is usually not evaluated (6.5.4.5).
 
 ::: draftnote
@@ -363,10 +389,12 @@ Unevaluated operands are not evaluated, so the first sentence in paragraph 5 app
 
 ### Semantics
 
+Change 6.7.3.6 paragraph 4 as follows:
+
 > [4]{.pnum} The typeof specifier applies the typeof operators to an expression (6.5.1) or a type name.
 > If the typeof operators are applied to an expression, they yield the type of their operand.^117)^
 > Otherwise, they designate the same type as the type name with any nested typeof specifier evaluated.^118)^
-> If the type of the operand is a variably modified type, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [unevaluated]{.add}.
+> If the type of the operand is a variably modified type, the operand is evaluated; otherwise, the operand is [not evaluated]{.rm} [an unevaluated operand]{.add}.
 >
 > [footnote117]{.pnum} When applied to a parameter declared to have array or function type, the typeof operators yield the adjusted (pointer) type (see 6.9.2).
 >
@@ -410,12 +438,18 @@ Unevaluated operands are not evaluated, so the first sentence in paragraph 5 app
 > [4]{.pnum} If the array length expression is not present, the array type is an incomplete type.
 > If there is `*` instead of an array length expression, the array type is a variable length array type of unspecified array length, which can only be used as part of the nested sequence of declarators or abstract declarators for a parameter declaration or as part of such a sequence in a type name of a generic association, not including anything inside an array length expression in one of those declarators;^133)^ such arrays are nonetheless complete types.
 > If the array length expression is an integer constant expression and the element type has a known constant size, the array type has a known constant size; otherwise, the array type is a variable length array type.^134)^
->
+
+Change 6.7.7.3 paragraph 5 as follows and add a note after it:
+
 > [5]{.pnum} If the array length expression is not an integer constant expression: if it occurs in a declaration at function prototype scope or in a type name of a generic association (as described above), it is treated as if it were replaced by `*`; otherwise, each time it is evaluated it shall have a value greater than zero.
 > The size of each instance of a variable length array type does not change during its lifetime.
 > [Where an array length expression is part of the operand of the typeof or `sizeof` operators and changing the value of the array length expression would not affect the result of the operator, it is unspecified whether or not the array length expression is evaluated.
 > Where an array length expression is part of the operand with a `_Countof` operator and changing the value of the array length expression would not affect the result of the operator, the array length expression is not evaluated.
 > Where an array length expression is part of the operand of an `alignof` operator, that expression is not evaluated.]{.rm}
+>
+> ::: add
+> [5a]{.pnum} NOTE Array length expressions are evaluated even when the type-name is an unevaluated operand (6.5.1).
+> :::
 >
 > [footnote133]{.pnum} They cannot be used in function declarations that are definitions (see 6.7.7.4 and 6.9.2).
 >
@@ -447,7 +481,9 @@ add an example and a note
 > [3]{.pnum} A _block_ is either a primary block, a secondary block, or the block associated with a function definition; it allows a set of declarations and statements to be grouped into one syntactic unit.
 > Whenever a block _B_ appears in the syntax production as part of the definition of an enclosing block _A_, scopes of identifiers and lifetimes of objects that are associated with _B_ do not extend to the parts of _A_ that are outside of _B_.
 > The initializers of objects that have automatic storage duration, and any array length expressions and typeof operators in declarations of ordinary identifiers with block scope, are evaluated and the values are stored in the objects (the representation of objects without an initializer becomes indeterminate) each time the declaration is reached in the order of execution, as if it were a statement, and within each declaration in the order that declarators appear.
->
+
+Change 6.8.1 paragraph 4 as follows:
+
 > [4]{.pnum} A _full expression_ is an expression that is not part of another expression, nor part of a declarator or abstract declarator.
 > There is also an implicit full expression in which the non-constant array length expressions for a variably modified type are evaluated; within that full expression, the evaluation of different array length expressions are unsequenced with respect to one another.
 > There is a sequence point between the evaluation of a full expression and the evaluation of the next full expression to be evaluated.
@@ -464,7 +500,9 @@ add an example and a note
 > - the (optional) expression in a `return` statement.
 >
 > While a constant expression satisfies the definition of a full expression, evaluating it does not depend on nor produce any side effects, so the sequencing implications of being a full expression are not relevant to a constant expression.
->
+
+Add a new paragraph with an example after paragraph 5:
+
 > ::: add
 > [5a]{.pnum} EXAMPLE
 >
@@ -473,7 +511,7 @@ add an example and a note
 >       sizeof(int[i]);
 > ```
 >
-> The `i` in `int[i]` is a subexpression of the `sizeof` expression, because `int[i]` is an abstract declarator, which means `i` is not a full expression. Therefore, `i` is evaluated, even though the operand of `sizeof` is not evaluated (6.5.4.5).
+> The `i` in `int[i]` is a subexpression of the `sizeof` expression, because `int[i]` is an abstract declarator, which means `i` is not a full expression. Therefore, `i` is evaluated, even though the operand of `sizeof` is an unevaluated operand (6.5.4.5) and is not evaluated (5.2.2.4).
 > :::
 
 ## 6.8.4 Expression and null statements
@@ -486,6 +524,8 @@ add an example and a note
 > [footnote156]{.pnum} Such as assignments, and function calls which have side effects.
 
 ## 6.9.1 External definitions
+
+Change 6.9.1 paragraphs 4 and 6 as follows:
 
 ### Constraints
 
@@ -514,7 +554,7 @@ add an example and a note
 
 > [11]{.pnum} Either form of the #embed directive specified previously behaves as specified later in this subclause.
 > The values of the integer constant expressions in the expanded sequence are determined by an implementation-defined mapping of the resource’s data.
-> Each integer constant expression’s value is in the range from `0` to (2^_embed element width_^) − 1, inclusive.^177)^
+> Each integer constant expression’s value is in the range from `0` to (2 ^_embed&nbsp;element&nbsp;width_^ ) − 1, inclusive.^177)^
 > If:
 >
 > - the list of integer constant expressions is used to initialize an array of a type compatible with `unsigned char`, or compatible with `char` if `char` cannot hold negative values; and,
@@ -538,9 +578,15 @@ add an example and a note
 >
 > [5]{.pnum} NOTE The macro allows additional arguments to be passed for `va_start` for compatibility with older versions of the library only.
 
+### Returns
+
+> [6]{.pnum} [. . .]
+
 ### Recommended practice
 
-> [7]{.pnum} Additional arguments beyond the first given to the `va_start` macro may be expanded and used in unspecified contexts where they are [unevaluated]{.rm} [not evaluated]{.add}.
+Change 7.16.2.5 paragraph 7 as follows:
+
+> [7]{.pnum} Additional arguments beyond the first given to the `va_start` macro may be expanded and used in unspecified contexts where they are [unevaluated operands]{.rm} [not evaluated]{.add}.
 > For example, an implementation diagnoses potentially erroneous input for an invocation of `va_start` such as:
 >
 > ```c

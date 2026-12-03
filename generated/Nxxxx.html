@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-12-02" />
+  <meta name="dcterms.date" content="2026-12-03" />
   <title>Unevaluated operands</title>
   <style>
 
@@ -1552,11 +1552,11 @@ operands</h2>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-12-02</td>
+    <td>2026-12-03</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
-    <td>Programming Language C</td>
+    <td>Programming Languages — C</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Audience:</td>
@@ -1685,9 +1685,12 @@ diagnostics required” per <a href="https://eel.is/c++draft/basic.def.odr#12.se
 [basic.def.odr] paragraph 12</a>, which is what C considers the
 undefined behavior.</p>
 <h1 data-number="3" id="why-unevaluated-operand"><span class="header-section-number">3</span> Why “unevaluated operand”?<a href="#why-unevaluated-operand" class="self-link"></a></h1>
-<p>This paper chose the term “unevaluted operand” over other
-alternatives, because it’s the term that the existing implementations
-use to refer to the likes of the operand of
+<p>In addition to the existing notion of expressions being evaluated or
+not evaluated, we need a term for expressions which are not evaluated
+and which do not cause definitions to be needed for linking. This paper
+chose the term “unevaluted operand” over other alternatives, because
+it’s the term that the existing implementations use to refer to the
+likes of the operand of
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>. We
 were able to confirm such usage in Clang, GCC, EDG, MSVC, and SDCC. We
 also inspected the source code of TCC, but we didn’t find any terms used
@@ -1695,26 +1698,33 @@ to describe the operand of
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>. We
 believe the C Standard should use the existing term to avoid an
 unnecessary confusion for implementers.</p>
-<p>We understand that terms “not evaluated” and “unevaluated” might be
-seen synonymous, and they do mean the same thing, aside from the fact
-that unevaluated operands do not cause definitions to be need by the
-linker.</p>
+<div class="draftnote">
+<p>[ Drafting note: We understand that terms “not evaluated” and
+“unevaluated” might be seen synonymous, and they do mean the same thing,
+aside from the fact that unevaluated operands do not cause definitions
+to be need by the linker.</p>
 <p>We need two separate terms of art in the specification because the
 Standard needs to distinguish between when a symbol is needed for
 linking or not. We intentionally selected the terms “not evaluated” and
 “unevaluated” because they are synonyms and terms of art already used in
 the C standard, by multiple C implementations, and by the C++ standard.
 “Not evaluated” has the English prose meaning; “unevaluated” means “not
-evaluated and additionally not needed by the linker”.</p>
+evaluated and additionally not needed by the linker”. ]</p>
+</div>
 <h1 data-number="4" id="approach"><span class="header-section-number">4</span> Approach<a href="#approach" class="self-link"></a></h1>
 <ul>
 <li>Subexpressions are defined as expressions which are not full
 expressions.</li>
+<li>An example is added that makes it clear that array length
+expressions are a subexpression of the expression that contains the
+type-name
+(e.g. <code class="sourceCode cpp"><span class="kw">alignof</span></code>).</li>
 <li>A term “unevaluated operand” is introduced.</li>
-<li>Unevaluated operands and their subexpressions are not
-evaluated.</li>
-<li>Unevaluated operands and their subexpressions do not cause
-definitions to be needed (e.g. for linkage purposes).</li>
+<li>Subexpressions of an unevaluated operand are unevaluated operands
+themselves, except for array length expressions.</li>
+<li>Unevaluated operands are not evaluated.</li>
+<li>Unevaluated operands do not cause definitions to be needed for
+linking.</li>
 <li>Certain operands of
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>,
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>,
@@ -1738,6 +1748,7 @@ place for us to consider. ]</p>
 not evaluated do not access objects.</p>
 </blockquote>
 <h2 data-number="5.2" id="program-semantics"><span class="header-section-number">5.2</span> 5.2.2.4 Program semantics<a href="#program-semantics" class="self-link"></a></h2>
+<p>Change 5.2.2.4 paragraph 3 as follows:</p>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-2" id="pnum-2" class="marginalized">3</a></span> <em>Evaluation</em> of an expression
 in general includes both value computations and initiation of side
@@ -1907,6 +1918,7 @@ interpretation is of a decimal integer, even if the leading digit is
 </blockquote>
 <h2 data-number="5.8" id="expressions"><span class="header-section-number">5.8</span> 6.5.1 Expressions<a href="#expressions" class="self-link"></a></h2>
 <h3 data-number="5.8.1" id="semantics-1"><span class="header-section-number">5.8.1</span> Semantics<a href="#semantics-1" class="self-link"></a></h3>
+<p>Change 6.5.1 paragraph 4 as follows:</p>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">4</a></span> The grouping of operators and operands
 is indicated by the syntax.<sup>67)</sup> <span class="add"><ins>A
@@ -1948,8 +1960,9 @@ for its type), the behavior is undefined.</p>
 </blockquote>
 <h2 data-number="5.9" id="generic-selection"><span class="header-section-number">5.9</span> 6.5.2.1 Generic selection<a href="#generic-selection" class="self-link"></a></h2>
 <h3 data-number="5.9.1" id="semantics-2"><span class="header-section-number">5.9.1</span> Semantics<a href="#semantics-2" class="self-link"></a></h3>
+<p>Change 6.5.2.1 paragraph 3 as follows:</p>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand <span class="rm"><del>, array length expressions, and typeof operators
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">3</a></span> The generic controlling operand<span class="rm"><del>, array length expressions, and typeof operators
 contained in the type names of generic associations are not
 evaluated</del></span> <span class="add"><ins>is an unevaluated
 operand</ins></span>. If a generic selection has a generic association
@@ -1961,13 +1974,26 @@ the expressions from any other generic association of the generic
 selection is evaluated.</p>
 </blockquote>
 <div class="draftnote">
-<p>[ Drafting note: The operand of typeof operator is specified as an
-unevaluated operand. Constant array length expressions need to be
-evaluated in order to determine the compatibility of array types, and
-non-constant array length expression are replaced with
-<code class="sourceCode default cpp">*</code> per N3348, so the
+<p>[ Drafting note: The operand of
+<code class="sourceCode default cpp">typeof</code> operators is
+specified as an unevaluated operand in 6.7.3.6. Constant array length
+expressions need to be evaluated in order to determine the compatibility
+of array types, and non-constant array length expression are replaced
+with <code class="sourceCode default cpp">*</code> per N3348, so the
 specification of <code class="sourceCode default cpp">_Generic</code>
-needs not to be concerned with it. ]</p>
+needs not to be concerned with array length expressions. ]</p>
+</div>
+<div class="draftnote">
+[ Drafting note:
+<div class="sourceCode" id="cb1"><pre class="sourceCode default c"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>extern const int c; // definition is never provided</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>extern int i;</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>static_assert(_Generic(int[c], int[j]: 1)); // #1</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>static_assert(_Generic(int[c], int[j]: 1, int[2]: 2)); // #2</span></code></pre></div>
+<p>I believe our paper makes #1 ill-formed, because the definition of
+<code class="sourceCode default cpp">c</code> is needed by the linker,
+but it’s not really needed to determine type compatibility. However,
+being smart here means that the behavior will be different between #1
+and #2, which is too subtle to my taste. ]</p>
 </div>
 <h2 data-number="5.10" id="function-calls"><span class="header-section-number">5.10</span> 6.5.3.3 Function calls<a href="#function-calls" class="self-link"></a></h2>
 <h3 data-number="5.10.1" id="semantics-3"><span class="header-section-number">5.10.1</span> Semantics<a href="#semantics-3" class="self-link"></a></h3>
@@ -2052,6 +2078,7 @@ by its operand.</p>
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>
 operators<a href="#the-sizeof-_countof-and-alignof-operators" class="self-link"></a></h2>
 <h3 data-number="5.13.1" id="semantics-6"><span class="header-section-number">5.13.1</span> Semantics<a href="#semantics-6" class="self-link"></a></h3>
+<p>Changes 6.5.4.5 paragraphs 2, 3, and 5 as follows:</p>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-33" id="pnum-33" class="marginalized">2</a></span> The
 <code class="sourceCode cpp"><span class="kw">sizeof</span></code>
@@ -2060,14 +2087,15 @@ expression or the parenthesized name of a type. The size is determined
 from the type of the operand. The result is an integer. If the type of
 the operand does not have a known constant size, the operand is
 evaluated; otherwise, the operand is <span class="rm"><del>not
-evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>
-and the expression is an integer constant expression.</p>
+evaluated</del></span> <span class="add"><ins>an unevaluated
+operand</ins></span> and the expression is an integer constant
+expression.</p>
 <p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">3</a></span> The
 <code class="sourceCode cpp"><span class="kw">alignof</span></code>
 operator yields the alignment requirement of its operand type. The
-operand is <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>unevaluated</ins></span> and the expression is an
-integer constant expression. When applied to an array type, the result
-is the alignment requirement of the element type.</p>
+operand is <span class="rm"><del>not evaluated</del></span> <span class="add"><ins>an unevaluated operand</ins></span> and the expression
+is an integer constant expression. When applied to an array type, the
+result is the alignment requirement of the element type.</p>
 <p><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">4</a></span> [. . .]</p>
 <p><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">5</a></span> The
 <code class="sourceCode cpp">_Countof</code> operator yields the number
@@ -2075,8 +2103,9 @@ of elements of its operand. The number of elements is determined from
 the type of the operand. The result is an integer. If the number of
 elements of the array type is variable, the operand is evaluated;
 otherwise, the operand is <span class="rm"><del>not
-evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>
-and the expression is an integer constant expression.</p>
+evaluated</del></span> <span class="add"><ins>an unevaluated
+operand</ins></span> and the expression is an integer constant
+expression.</p>
 </blockquote>
 <h2 data-number="5.14" id="cast-operators"><span class="header-section-number">5.14</span> 6.5.5 Cast operators<a href="#cast-operators" class="self-link"></a></h2>
 <h3 data-number="5.14.1" id="semantics-7"><span class="header-section-number">5.14.1</span> Semantics<a href="#semantics-7" class="self-link"></a></h3>
@@ -2155,17 +2184,19 @@ the second operand is not evaluated.</p>
 </blockquote>
 <h2 data-number="5.18" id="conditional-operator"><span class="header-section-number">5.18</span> 6.5.16 Conditional operator<a href="#conditional-operator" class="self-link"></a></h2>
 <h3 data-number="5.18.1" id="constraints"><span class="header-section-number">5.18.1</span> Constraints<a href="#constraints" class="self-link"></a></h3>
+<p>Change 6.5.16 paragraph 5 as follows:</p>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">5</a></span> If one operand is a pointer to a
 variably modified type and the other operand is a null pointer constant
 or has type <code class="sourceCode cpp">nullptr_t</code>, the variably
 modified type shall not depend on array length expressions that would
-remain unevaluated when the corresponding operand is not evaluated. When
-recursively forming a composite type to determine the result type, no
-composite type shall be formed from an array of unknown length that is
-not part of a declaration for a function parameter and an array whose
-length expression remains unevaluated when the corresponding operand is
-not evaluated.</p>
+remain <span class="rm"><del>unevaluated</del></span> <span class="add"><ins>not evaluated</ins></span> when the corresponding
+operand is not evaluated. When recursively forming a composite type to
+determine the result type, no composite type shall be formed from an
+array of unknown length that is not part of a declaration for a function
+parameter and an array whose length expression remains <span class="rm"><del>unevaluated</del></span> <span class="add"><ins>not
+evaluated</ins></span> when the corresponding operand is not
+evaluated.</p>
 </blockquote>
 <h3 data-number="5.18.2" id="semantics-11"><span class="header-section-number">5.18.2</span> Semantics<a href="#semantics-11" class="self-link"></a></h3>
 <blockquote>
@@ -2207,7 +2238,7 @@ semantics.</p>
 <p><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">2</a></span> The left operand of a comma operator
 is evaluated as a void expression; there is a sequence point between its
 evaluation and that of the right operand. Then the right operand is
-evaluated; the result has its type and value.97)</p>
+evaluated; the result has its type and value.<sup>97)</sup></p>
 <p><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">footnote97</a></span> A comma operator does not
 yield an lvalue.</p>
 </blockquote>
@@ -2243,6 +2274,9 @@ described in this clause:</p>
 <li>an address constant for a complete object type plus or minus an
 integer constant expression.</li>
 </ul>
+</blockquote>
+<p>Change 6.6.1 paragraph 6 as follows:</p>
+<blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">6</a></span> NOTE 2 <span class="add"><ins>The
 operand of a <code class="sourceCode default cpp">alignof</code>
 operator is not evaluated.</ins></span> The operand of a
@@ -2289,6 +2323,7 @@ violations at translation time [. . .]</p>
 </blockquote>
 <h2 data-number="5.23" id="typeof-specifiers"><span class="header-section-number">5.23</span> 6.7.3.6 Typeof specifiers<a href="#typeof-specifiers" class="self-link"></a></h2>
 <h3 data-number="5.23.1" id="semantics-15"><span class="header-section-number">5.23.1</span> Semantics<a href="#semantics-15" class="self-link"></a></h3>
+<p>Change 6.7.3.6 paragraph 4 as follows:</p>
 <blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">4</a></span> The typeof specifier applies the
 typeof operators to an expression (6.5.1) or a type name. If the typeof
@@ -2297,7 +2332,8 @@ operand.<sup>117)</sup> Otherwise, they designate the same type as the
 type name with any nested typeof specifier evaluated.<sup>118)</sup> If
 the type of the operand is a variably modified type, the operand is
 evaluated; otherwise, the operand is <span class="rm"><del>not
-evaluated</del></span> <span class="add"><ins>unevaluated</ins></span>.</p>
+evaluated</del></span> <span class="add"><ins>an unevaluated
+operand</ins></span>.</p>
 <p><span class="marginalizedparent"><a href="#pnum-56" id="pnum-56" class="marginalized">footnote117</a></span> When applied to a parameter
 declared to have array or function type, the typeof operators yield the
 adjusted (pointer) type (see 6.9.2).</p>
@@ -2362,6 +2398,9 @@ complete types. If the array length expression is an integer constant
 expression and the element type has a known constant size, the array
 type has a known constant size; otherwise, the array type is a variable
 length array type.<sup>134)</sup></p>
+</blockquote>
+<p>Change 6.7.7.3 paragraph 5 as follows and add a note after it:</p>
+<blockquote>
 <p><span class="marginalizedparent"><a href="#pnum-63" id="pnum-63" class="marginalized">5</a></span> If the array length expression is not
 an integer constant expression: if it occurs in a declaration at
 function prototype scope or in a type name of a generic association (as
@@ -2382,9 +2421,13 @@ result of the operator, the array length expression is not evaluated.
 Where an array length expression is part of the operand of an
 <code class="sourceCode default cpp">alignof</code> operator, that
 expression is not evaluated.</del></span></p>
-<p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">footnote133</a></span> They cannot be used in
+<div class="add">
+<p><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">5a</a></span> NOTE Array length expressions are
+evaluated even when the type-name is an unevaluated operand (6.5.1).</p>
+</div>
+<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">footnote133</a></span> They cannot be used in
 function declarations that are definitions (see 6.7.7.4 and 6.9.2).</p>
-<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">footnote134</a></span> Variable length arrays with
+<p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">footnote134</a></span> Variable length arrays with
 automatic storage duration are a conditional feature that
 implementations are not required to support; see 6.10.10.4.</p>
 </blockquote>
@@ -2394,7 +2437,7 @@ implementations are not required to support; see 6.10.10.4.</p>
 <h2 data-number="5.26" id="type-definitions"><span class="header-section-number">5.26</span> 6.7.9 Type definitions<a href="#type-definitions" class="self-link"></a></h2>
 <h3 data-number="5.26.1" id="semantics-17"><span class="header-section-number">5.26.1</span> Semantics<a href="#semantics-17" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">3</a></span> In a declaration whose storage-class
+<p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">3</a></span> In a declaration whose storage-class
 specifier is typedef, each declarator defines an identifier to be a
 typedef name that denotes the type specified for the identifier in the
 way described in 6.7.7. Any array length expressions associated with
@@ -2419,7 +2462,7 @@ declaration shall not be inferred (6.7.10).</p>
 <h2 data-number="5.27" id="statements-and-blocks"><span class="header-section-number">5.27</span> 6.8.1 Statements and blocks<a href="#statements-and-blocks" class="self-link"></a></h2>
 <h3 data-number="5.27.1" id="semantics-18"><span class="header-section-number">5.27.1</span> Semantics<a href="#semantics-18" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">3</a></span> A <em>block</em> is either a primary
+<p><span class="marginalizedparent"><a href="#pnum-68" id="pnum-68" class="marginalized">3</a></span> A <em>block</em> is either a primary
 block, a secondary block, or the block associated with a function
 definition; it allows a set of declarations and statements to be grouped
 into one syntactic unit. Whenever a block <em>B</em> appears in the
@@ -2434,7 +2477,10 @@ of objects without an initializer becomes indeterminate) each time the
 declaration is reached in the order of execution, as if it were a
 statement, and within each declaration in the order that declarators
 appear.</p>
-<p><span class="marginalizedparent"><a href="#pnum-68" id="pnum-68" class="marginalized">4</a></span> A <em>full expression</em> is an
+</blockquote>
+<p>Change 6.8.1 paragraph 4 as follows:</p>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-69" id="pnum-69" class="marginalized">4</a></span> A <em>full expression</em> is an
 expression that is not part of another expression, nor part of a
 declarator or abstract declarator. There is also an implicit full
 expression in which the non-constant array length expressions for a
@@ -2444,7 +2490,7 @@ respect to one another. There is a sequence point between the evaluation
 of a full expression and the evaluation of the next full expression to
 be evaluated. <span class="add"><ins>A <em>subexpression</em> is an
 expression that is not a full expression.</ins></span></p>
-<p><span class="marginalizedparent"><a href="#pnum-69" id="pnum-69" class="marginalized">5</a></span> NOTE Each of the following is a full
+<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">5</a></span> NOTE Each of the following is a full
 expression:</p>
 <ul>
 <li>a full declarator for a variably modified type,</li>
@@ -2468,10 +2514,13 @@ statement.</li>
 expression, evaluating it does not depend on nor produce any side
 effects, so the sequencing implications of being a full expression are
 not relevant to a constant expression.</p>
+</blockquote>
+<p>Add a new paragraph with an example after paragraph 5:</p>
+<blockquote>
 <div class="add">
-<p><span class="marginalizedparent"><a href="#pnum-70" id="pnum-70" class="marginalized">5a</a></span> EXAMPLE</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode default c"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>      constexpr int i = 12;</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>      sizeof(int[i]);</span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">5a</a></span> EXAMPLE</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode default c"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>      constexpr int i = 12;</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>      sizeof(int[i]);</span></code></pre></div>
 <p>The <code class="sourceCode default cpp">i</code> in
 <code class="sourceCode default cpp">int[i]</code> is a subexpression of
 the <code class="sourceCode default cpp">sizeof</code> expression,
@@ -2480,25 +2529,26 @@ abstract declarator, which means
 <code class="sourceCode default cpp">i</code> is not a full expression.
 Therefore, <code class="sourceCode default cpp">i</code> is evaluated,
 even though the operand of
-<code class="sourceCode default cpp">sizeof</code> is not evaluated
-(6.5.4.5).</p>
+<code class="sourceCode default cpp">sizeof</code> is an unevaluated
+operand (6.5.4.5) and is not evaluated (5.2.2.4).</p>
 </div>
 </blockquote>
 <h2 data-number="5.28" id="expression-and-null-statements"><span class="header-section-number">5.28</span> 6.8.4 Expression and null
 statements<a href="#expression-and-null-statements" class="self-link"></a></h2>
 <h3 data-number="5.28.1" id="semantics-19"><span class="header-section-number">5.28.1</span> Semantics<a href="#semantics-19" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-71" id="pnum-71" class="marginalized">2</a></span> The attribute specifier sequence
+<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">2</a></span> The attribute specifier sequence
 appertains to the expression. The expression in an expression statement
 is evaluated as a void expression for its side
 effects.<sup>156)</sup></p>
-<p><span class="marginalizedparent"><a href="#pnum-72" id="pnum-72" class="marginalized">footnote156</a></span> Such as assignments, and
+<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">footnote156</a></span> Such as assignments, and
 function calls which have side effects.</p>
 </blockquote>
 <h2 data-number="5.29" id="external-definitions"><span class="header-section-number">5.29</span> 6.9.1 External definitions<a href="#external-definitions" class="self-link"></a></h2>
+<p>Change 6.9.1 paragraphs 4 and 6 as follows:</p>
 <h3 data-number="5.29.1" id="constraints-3"><span class="header-section-number">5.29.1</span> Constraints<a href="#constraints-3" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-73" id="pnum-73" class="marginalized">4</a></span> There shall be no more than one
+<p><span class="marginalizedparent"><a href="#pnum-74" id="pnum-74" class="marginalized">4</a></span> There shall be no more than one
 external definition for each identifier declared with internal linkage
 in a translation unit. Moreover, if an identifier declared with internal
 linkage is used in an expression <span class="add"><ins>E</ins></span>
@@ -2526,8 +2576,8 @@ whose result is not a variably modified type.</del></span></li>
 </blockquote>
 <h3 data-number="5.29.2" id="semantics-20"><span class="header-section-number">5.29.2</span> Semantics<a href="#semantics-20" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-74" id="pnum-74" class="marginalized">5</a></span> [. . .]</p>
-<p><span class="marginalizedparent"><a href="#pnum-75" id="pnum-75" class="marginalized">6</a></span> An <em>external definition</em> is an
+<p><span class="marginalizedparent"><a href="#pnum-75" id="pnum-75" class="marginalized">5</a></span> [. . .]</p>
+<p><span class="marginalizedparent"><a href="#pnum-76" id="pnum-76" class="marginalized">6</a></span> An <em>external definition</em> is an
 external declaration that is also a definition of a function (other than
 an inline definition) or an object. If an identifier declared with
 external linkage is used in an expression <span class="rm"><del>(other
@@ -2540,7 +2590,7 @@ expression)</del></span> <span class="add"><ins>that is not an
 unevaluated operand</ins></span>, somewhere in the entire program there
 shall be exactly one external definition for the identifier; otherwise,
 there shall be no more than one.<sup>167)</sup></p>
-<p><span class="marginalizedparent"><a href="#pnum-76" id="pnum-76" class="marginalized">footnote167</a></span> If an identifier declared
+<p><span class="marginalizedparent"><a href="#pnum-77" id="pnum-77" class="marginalized">footnote167</a></span> If an identifier declared
 with external linkage is not used in an expression, there need be no
 external definition for it.</p>
 </blockquote>
@@ -2548,13 +2598,14 @@ external definition for it.</p>
 directive<a href="#embed-preprocessing-directive" class="self-link"></a></h2>
 <h3 data-number="5.30.1" id="semantics-21"><span class="header-section-number">5.30.1</span> Semantics<a href="#semantics-21" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-77" id="pnum-77" class="marginalized">11</a></span> Either form of the #embed directive
+<p><span class="marginalizedparent"><a href="#pnum-78" id="pnum-78" class="marginalized">11</a></span> Either form of the #embed directive
 specified previously behaves as specified later in this subclause. The
 values of the integer constant expressions in the expanded sequence are
 determined by an implementation-defined mapping of the resource’s data.
 Each integer constant expression’s value is in the range from
-<code class="sourceCode cpp"><span class="dv">0</span></code> to
-(2^<em>embed element width</em>^) − 1, inclusive.<sup>177)</sup> If:</p>
+<code class="sourceCode cpp"><span class="dv">0</span></code> to (2
+<sup><em>embed element width</em></sup> ) − 1, inclusive.<sup>177)</sup>
+If:</p>
 <ul>
 <li>the list of integer constant expressions is used to initialize an
 array of a type compatible with
@@ -2569,13 +2620,13 @@ hold negative values; and,</li>
 <p>then the contents of the initialized elements of the array are as-if
 the resource’s binary data is <code class="sourceCode cpp">fread</code>
 (7.24.8.1) into the array at translation time.</p>
-<p><span class="marginalizedparent"><a href="#pnum-78" id="pnum-78" class="marginalized">footnote177</a></span> For example, an embed
+<p><span class="marginalizedparent"><a href="#pnum-79" id="pnum-79" class="marginalized">footnote177</a></span> For example, an embed
 element width of 8 will yield a range of values from 0 to 255,
 inclusive.</p>
 </blockquote>
 <h3 data-number="5.30.2" id="recommended-practice"><span class="header-section-number">5.30.2</span> Recommended practice<a href="#recommended-practice" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-79" id="pnum-79" class="marginalized">16</a></span> Implementations should take into
+<p><span class="marginalizedparent"><a href="#pnum-80" id="pnum-80" class="marginalized">16</a></span> Implementations should take into
 account translation-time bit and byte orders as well as execution-time
 bit and byte orders to more appropriately represent the resource’s
 binary data from the directive. This maximizes the chance that, if the
@@ -2592,23 +2643,27 @@ directive’s expanded contents.</p>
 <code class="sourceCode cpp">va_start</code> macro<a href="#the-va_start-macro" class="self-link"></a></h2>
 <h3 data-number="5.31.1" id="description"><span class="header-section-number">5.31.1</span> Description<a href="#description" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-80" id="pnum-80" class="marginalized">4</a></span> Only the first argument passed to
+<p><span class="marginalizedparent"><a href="#pnum-81" id="pnum-81" class="marginalized">4</a></span> Only the first argument passed to
 <code class="sourceCode cpp">va_start</code> is evaluated. If any
 additional arguments expand to include unbalanced parentheses, or a
 preprocessing token that does not convert to a token, the behavior is
 undefined.</p>
-<p><span class="marginalizedparent"><a href="#pnum-81" id="pnum-81" class="marginalized">5</a></span> NOTE The macro allows additional
+<p><span class="marginalizedparent"><a href="#pnum-82" id="pnum-82" class="marginalized">5</a></span> NOTE The macro allows additional
 arguments to be passed for <code class="sourceCode cpp">va_start</code>
 for compatibility with older versions of the library only.</p>
 </blockquote>
-<h3 data-number="5.31.2" id="recommended-practice-1"><span class="header-section-number">5.31.2</span> Recommended practice<a href="#recommended-practice-1" class="self-link"></a></h3>
+<h3 data-number="5.31.2" id="returns"><span class="header-section-number">5.31.2</span> Returns<a href="#returns" class="self-link"></a></h3>
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-82" id="pnum-82" class="marginalized">7</a></span> Additional arguments beyond the first
+<p><span class="marginalizedparent"><a href="#pnum-83" id="pnum-83" class="marginalized">6</a></span> [. . .]</p>
+</blockquote>
+<h3 data-number="5.31.3" id="recommended-practice-1"><span class="header-section-number">5.31.3</span> Recommended practice<a href="#recommended-practice-1" class="self-link"></a></h3>
+<p>Change 7.16.2.5 paragraph 7 as follows:</p>
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-84" id="pnum-84" class="marginalized">7</a></span> Additional arguments beyond the first
 given to the <code class="sourceCode cpp">va_start</code> macro may be
-expanded and used in unspecified contexts where they are <span class="rm"><del>unevaluated</del></span> <span class="add"><ins>not
-evaluated</ins></span>. For example, an implementation diagnoses
-potentially erroneous input for an invocation of
-<code class="sourceCode cpp">va_start</code> such as:</p>
+expanded and used in unspecified contexts where they are <span class="rm"><del>unevaluated operands</del></span> <span class="add"><ins>not evaluated</ins></span>. For example, an
+implementation diagnoses potentially erroneous input for an invocation
+of <code class="sourceCode cpp">va_start</code> such as:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>      <span class="pp">#include </span><span class="im">&lt;stdarg.h&gt;</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>      <span class="dt">void</span> miaou <span class="op">(...)</span> <span class="op">{</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>            <span class="dt">va_list</span> vl<span class="op">;</span></span>
